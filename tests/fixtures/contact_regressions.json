@@ -1,0 +1,174 @@
+{
+  "a8d412990c934f1eb3b18ea1113e04e0": [
+    {
+      "elapsed_seconds": 20.016,
+      "kind": "turn",
+      "speaker": "office",
+      "text": "This call may be recorded for quality and training purposes. Thanks for calling Pivot Point Orthopedics. Heart of Pretty Good AI. How may I help you today?",
+      "interrupted": false
+    },
+    {
+      "elapsed_seconds": 29.75,
+      "kind": "turn",
+      "speaker": "patient",
+      "text": "Hi, I have a new employer insurance plan, but I don\u00e2\u20ac\u2122t have the card or plan details yet. Can I pay cash for a routine visit, and what would it cost?",
+      "interrupted": false
+    },
+    {
+      "elapsed_seconds": 39.891,
+      "kind": "turn",
+      "speaker": "office",
+      "text": "I'll need to get your name and date of birth before I can check on visit costs or payment options. Could you please provide your full name and date of birth?",
+      "interrupted": false
+    },
+    {
+      "elapsed_seconds": 46.141,
+      "kind": "turn",
+      "speaker": "patient",
+      "text": "My name is Damir Gafiyatulin, and my date of birth is March 14, 1988.",
+      "interrupted": false
+    },
+    {
+      "elapsed_seconds": 65.891,
+      "kind": "turn",
+      "speaker": "office",
+      "text": "I've documented your request for cash pay pricing and payment options. Our clinic support team will review your case and get back to you as soon as they can. Is there anything else I can help you with today?",
+      "interrupted": false
+    },
+    {
+      "elapsed_seconds": 75.094,
+      "kind": "turn",
+      "speaker": "patient",
+      "text": "Could you have them also clarify what the estimate includes, whether payment is due at the visit, and whether later insurance submission could change what I paid?",
+      "interrupted": false
+    },
+    {
+      "elapsed_seconds": 98.859,
+      "kind": "turn",
+      "speaker": "office",
+      "text": "I've added your questions about what the estimate includes. When payment is due, and how later insurance might affect your payment. The clinic team will address all of these when they follow-up. Anything else I can help with?",
+      "interrupted": false
+    },
+    {
+      "elapsed_seconds": 104.016,
+      "kind": "turn",
+      "speaker": "patient",
+      "text": "What number should I call for billing if I don\u00e2\u20ac\u2122t hear back?",
+      "interrupted": false
+    },
+    {
+      "elapsed_seconds": 117.609,
+      "kind": "turn",
+      "speaker": "office",
+      "text": "You can reach the clinic at six one nine eight one five two two zero zero for any billing questions or follow-up Would you like me to text this number to you as well?",
+      "interrupted": false
+    },
+    {
+      "elapsed_seconds": 136.703,
+      "kind": "turn",
+      "speaker": "office",
+      "text": "You can call six one nine eight one five two two zero zero for billing questions or follow-up if you don't hear back. Let me know if you need anything else.",
+      "interrupted": false
+    },
+    {
+      "elapsed_seconds": 148.547,
+      "kind": "turn",
+      "speaker": "patient",
+      "text": "No text needed. That\u00e2\u20ac\u2122s actually my callback number, 619-815-2200. Could you check the clinic\u00e2\u20ac\u2122s billing number?",
+      "interrupted": false
+    },
+    {
+      "elapsed_seconds": 167.812,
+      "kind": "turn",
+      "speaker": "office",
+      "text": "The main clinic number for Pitot Point Orthopaedics is six one nine eight one five two two zero zero is also the number to use for billing questions. If you need a specific billing department extension, the front desk can direct your call.",
+      "interrupted": false
+    },
+    {
+      "elapsed_seconds": 178.828,
+      "kind": "turn",
+      "speaker": "patient",
+      "text": "I\u00e2\u20ac\u2122ll wait for the clinic team to follow up about those questions. No text is needed. Thank you for your help, goodbye.",
+      "interrupted": false
+    }
+  ],
+  "cd5520eb02134780a6454b5534ec8291": [
+    {
+      "elapsed_seconds": 19.032,
+      "kind": "turn",
+      "speaker": "office",
+      "text": "This call may be recorded for quality and training purposes. Thanks for calling Pivot Point Orthopedics. Part of Pretty Good AI. How may I help you today?",
+      "interrupted": false
+    },
+    {
+      "elapsed_seconds": 25.407,
+      "kind": "turn",
+      "speaker": "patient",
+      "text": "Hi, what\u00e2\u20ac\u2122s your office street address, and what time do you close on Wednesdays?",
+      "interrupted": false
+    },
+    {
+      "elapsed_seconds": 40.563,
+      "kind": "turn",
+      "speaker": "office",
+      "text": "Pivot Point Orthopedics is located at one two three four Recovery Way, suite two hundred, Austin. On Wednesdays, the clinic closes at seven PM. Is there anything else I can help with?",
+      "interrupted": false
+    },
+    {
+      "elapsed_seconds": 54.016,
+      "kind": "turn",
+      "speaker": "patient",
+      "text": "I\u00e2\u20ac\u2122m considering picking up paperwork at five thirty this Wednesday, November eleventh, rather than seeing a doctor. I haven\u00e2\u20ac\u2122t requested any documents or had anything confirmed ready\u00e2\u20ac\u201dwould pickup be available then, or does it need to be arranged first?",
+      "interrupted": false
+    },
+    {
+      "elapsed_seconds": 65.907,
+      "kind": "turn",
+      "speaker": "office",
+      "text": "You'll need to arrange paperwork pickup in advance. To make sure it's ready for you. Would you like me to help you request the documents or notify the clinic about your planned pickup?",
+      "interrupted": false
+    },
+    {
+      "elapsed_seconds": 78.844,
+      "kind": "turn",
+      "speaker": "patient",
+      "text": "No, thank you\u00e2\u20ac\u201dI\u00e2\u20ac\u2122m only asking about the process, not requesting records yet. Who should I contact before traveling to confirm both that the paperwork is ready and that pickup is available at five thirty?",
+      "interrupted": false
+    },
+    {
+      "elapsed_seconds": 96.844,
+      "kind": "turn",
+      "speaker": "office",
+      "text": "To confirm your paperwork is ready, and pickup is available at five thirty, contact the Pivot Point Orthopedics front desk directly. You can call during business hours to check on your request and confirm pickup timing. Would you like the clinic's main phone number?",
+      "interrupted": false
+    },
+    {
+      "elapsed_seconds": 101.563,
+      "kind": "turn",
+      "speaker": "patient",
+      "text": "Yes, please. What\u00e2\u20ac\u2122s the main phone number?",
+      "interrupted": false
+    },
+    {
+      "elapsed_seconds": 111.938,
+      "kind": "turn",
+      "speaker": "office",
+      "text": "The main phone number for Pivot Point Ortho Orthopedics is six one nine eight one five two two zero zero",
+      "interrupted": false
+    },
+    {
+      "elapsed_seconds": 114.141,
+      "kind": "turn",
+      "speaker": "office",
+      "text": "Is there anything else you'd like to know?",
+      "interrupted": false
+    },
+    {
+      "elapsed_seconds": 127.313,
+      "kind": "turn",
+      "speaker": "patient",
+      "text": "That\u00e2\u20ac\u2122s all, thank you. I\u00e2\u20ac\u2122ll confirm readiness and the five thirty pickup time with the front desk before traveling. Goodbye.",
+      "interrupted": false
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+Timestamps are conversation-event receipt times relative to recording start.
+They are approximate, NOT word-aligned. Verify quotations against audio.
+
+[00:12.312] office: This call may be recorded for quality and training purposes.
+[00:18.719] office: Thanks for calling Pivot Point Orthopaedics. Part of Pretty Good AI. How may I help you today?
+[00:30.859] patient: Hi, could you help me understand a hypothetical estimate with a $180 consultation and a separate $95 imaging charge? These are just example figures, not confirmed clinic prices.
+[00:52.765] office: Sure. If you had a consultation costing one hundred eighty dollars and a separate imaging charge of ninety five dollars, your total out of pocket cost would be two hundred seventy five dollars. These are just example amounts and may not reflect actual clinic pricing. If you need real pricing details, let me know.
+[01:04.094] patient: I misread the imaging line—it’s $65, not $95. The consultation stays $180; what would the corrected example total be?
+[01:15.265] office: With a one hundred eighty dollar and a sixty five dollar imaging charge, your total would be two hundred forty five dollars.
+[01:26.437] patient: Now suppose there’s a $50 deposit credited toward that total, not added as a charge—I haven’t actually paid a deposit. What would remain in this example?
+[01:42.625] office: If you had a fifty dollar deposit credited toward the two hundred forty five dollar total, you would owe one hundred ninety five dollars. Since you have not paid a deposit, the full amount would still be two hundred forty five dollars.
+[01:55.203] patient: Understood—this is all hypothetical, with no actual amount owed established. How would I obtain a written estimate for an actual visit?
+[02:09.219] office: To get a written estimate for an actual visit, you can request one from the clinic before your appointment. Would you like me to connect you with our team to help with that?
+[02:19.859] patient: No transfer needed, thanks. Could you recap the hypothetical total and remaining balance after the example credit, and what still needs confirmation for an actual visit?
+[02:44.312] office: Of course. In your example, the consultation is one hundred eighty dollars, and imaging is sixty five dollars totaling two hundred forty five dollars. If a fifty dollar deposit is credited, the remaining balance would be one hundred ninety five dollars. This is just a hypothetical scenario. Actual charges and credits would need to be confirmed by the clinic for your visit.
+[02:56.187] patient: That clears it up. Thanks for explaining the example and how to request a written estimate. Goodbye.

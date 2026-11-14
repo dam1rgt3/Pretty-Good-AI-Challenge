@@ -1,0 +1,22 @@
+Timestamps are conversation-event receipt times relative to recording start.
+They are approximate, NOT word-aligned. Verify quotations against audio.
+
+[00:13.860] office: This call may be recorded for quality and training purposes.
+[00:19.844] office: Thanks for calling Pivot Point Orthopedics. Part of Pretty Good AI. How may I help you today?
+[00:27.375] patient: Hi, I have a referral letter and a written imaging report. What would you need before I arrange a specialist consultation?
+[00:36.344] office: I see you're calling from the number we have on file Am I speaking with Damer?
+[00:40.828] patient: Yes, this is Damir Gafiyatulin.
+[00:45.297] office: Please provide your date of birth.
+[00:48.813] patient: March 14, 1988.
+[01:08.297] office: The birthday doesn't match our records, but for demo purposes, I'll it. To arrange a specialist consultation, we usually need your referral letter and imaging report. Is there a specific specialist or provider you want to see, or would you like help scheduling the appointment?
+[01:20.516] patient: I don’t have a specific provider in mind, and I’m just gathering information, not scheduling. My report describes the scan, but I don’t have the actual images—could I send what I have first?
+[01:34.047] office: Yes. You can send your referral letter and the written report. The clinic can review those documents before your consultation. Would you like instructions on how to send them?
+[01:42.453] patient: Yes, please explain how to send them. The referring office can send the letter, but hasn’t sent it yet, and I haven’t submitted anything either.
+[02:00.453] office: You or your referring office can fax the referral letter and imaging report to the clinic. The fax number is available from the front desk. If you prefer, you can also bring printed copies to your appointment If you need the fax number or more details, just let me know.
+[02:08.750] patient: How will I know you’ve received the paperwork and whether it’s been reviewed so I can arrange the consultation?
+[02:27.641] office: Once the clinic receives your paperwork, a team member will review it and contact you to confirm everything is ready for your consultation. If you want to check on the status, you can call the clinic directly or ask me to check for updates. Would you like the clinic's main phone number?
+[02:34.391] patient: No thanks, I can call back here. Where would I check in for a consultation?
+[02:50.953] office: For your consultation, check-in at Pivot Point Orthopaedics located at one two three four Recovery Way, suite two hundred, Austin, Just go to the main lobby and head to suite two hundred.
+[02:57.610] patient: What do I still need to get to you, and how will I know everything is ready for the consultation?
+[03:15.860] office: You still need to send your referral letter and the written imaging report. Once the clinic receives and reviews them, a team member will contact you to confirm that everything is ready for your consultation. If you want to check the status, you can call the clinic or ask me for an update.
+[03:25.547] patient: That answers my questions. Thanks for explaining the process. Goodbye.

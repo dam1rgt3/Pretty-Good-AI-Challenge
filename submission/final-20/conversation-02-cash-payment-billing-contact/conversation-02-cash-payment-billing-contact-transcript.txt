@@ -1,0 +1,16 @@
+Timestamps are conversation-event receipt times relative to recording start.
+They are approximate, NOT word-aligned. Verify quotations against audio.
+
+[00:20.016] office: This call may be recorded for quality and training purposes. Thanks for calling Pivot Point Orthopedics. Heart of Pretty Good AI. How may I help you today?
+[00:29.750] patient: Hi, I have a new employer insurance plan, but I don’t have the card or plan details yet. Can I pay cash for a routine visit, and what would it cost?
+[00:39.891] office: I'll need to get your name and date of birth before I can check on visit costs or payment options. Could you please provide your full name and date of birth?
+[00:46.141] patient: My name is Damir Gafiyatulin, and my date of birth is March 14, 1988.
+[01:05.891] office: I've documented your request for cash pay pricing and payment options. Our clinic support team will review your case and get back to you as soon as they can. Is there anything else I can help you with today?
+[01:15.094] patient: Could you have them also clarify what the estimate includes, whether payment is due at the visit, and whether later insurance submission could change what I paid?
+[01:38.859] office: I've added your questions about what the estimate includes. When payment is due, and how later insurance might affect your payment. The clinic team will address all of these when they follow-up. Anything else I can help with?
+[01:44.016] patient: What number should I call for billing if I don’t hear back?
+[01:57.609] office: You can reach the clinic at six one nine eight one five two two zero zero for any billing questions or follow-up Would you like me to text this number to you as well?
+[02:16.703] office: You can call six one nine eight one five two two zero zero for billing questions or follow-up if you don't hear back. Let me know if you need anything else.
+[02:28.547] patient: No text needed. That’s actually my callback number, 619-815-2200. Could you check the clinic’s billing number?
+[02:47.812] office: The main clinic number for Pitot Point Orthopaedics is six one nine eight one five two two zero zero is also the number to use for billing questions. If you need a specific billing department extension, the front desk can direct your call.
+[02:58.828] patient: I’ll wait for the clinic team to follow up about those questions. No text is needed. Thank you for your help, goodbye.

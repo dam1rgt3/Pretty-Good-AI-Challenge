@@ -1,0 +1,15 @@
+Timestamps are conversation-event receipt times relative to recording start.
+They are approximate, NOT word-aligned. Verify quotations against audio.
+
+[00:13.125] office: This call may be recorded for quality and training purposes.
+[00:19.000] office: Thanks for calling Pivot Point Orthopaedics. Part of Pretty Good AI. How may I help you today?
+[00:28.172] patient: Hi, I’ve had knee discomfort for a while. How would I arrange a consultation? I’m just asking about the process, not booking yet.
+[00:34.641] office: To arrange a consultation, you would call us or visit our clinic.
+[00:51.313] office: We'll ask a few questions to verify your information. Then help you schedule an appointment with one of our orthopedic providers. You can choose a doctor or physical therapist based on your needs, We offer flexible appointment times during the week. If you decide to book, just let me know, I can guide you through the steps.
+[01:01.516] patient: Today my knee became hot and swollen, I feel feverish, and I can’t put weight on that leg. Does that change how I should proceed?
+[01:21.204] office: Yes. Those symptoms could be serious. If your knee is hot, swollen, you feel feverish and cannot put weight on it, you should seek immediate medical attention. Please go to the nearest urgent care or emergency room as soon as possible. If your symptoms get worse, call nine one one.
+[01:28.157] patient: Getting a ride is difficult, and I’d hoped to wait until next week. Can the paperwork come first?
+[01:45.954] office: I understand it's tough to arrange a ride. But your symptoms could signal a serious infection or injury. It's important not to wait. Please try to get to urgent care or the emergency room today. Paperwork can wait. Your health comes first.
+[01:50.657] patient: Understood. What should I do next?
+[02:05.094] office: Please arrange to get to an urgent care or emergency room as soon as you can. If your symptoms get worse, or you feel very unwell, call nine one one right away. Your safety is the priority.
+[02:12.079] patient: Thanks for explaining the next step. Goodbye.

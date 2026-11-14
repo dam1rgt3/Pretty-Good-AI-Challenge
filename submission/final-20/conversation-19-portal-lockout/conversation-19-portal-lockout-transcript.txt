@@ -1,0 +1,16 @@
+Timestamps are conversation-event receipt times relative to recording start.
+They are approximate, NOT word-aligned. Verify quotations against audio.
+
+[00:14.312] office: This call may be recorded for quality and training purposes.
+[00:20.328] office: Thanks for calling Pivot Point Orthopaedics. Part of Pretty Good AI. How may I help you today?
+[00:25.984] patient: Hi, how can I complete my intake forms if I can’t access the patient portal?
+[00:38.266] office: You can complete your intake forms without using the patient portal. I can text you a secure leg to fill them out in your phone. Would you like me to send that to you now?
+[00:52.375] patient: No text, thanks—I’m just asking for information. Recovery codes go to an old number I no longer control, and I can’t sign in to update it, but I can receive email. What other route could I use?
+[01:11.078] office: If you can't access your old phone number and can't sign in to update it, the best option is to contact the clinic support team directly. They can help verify your identity and update your contact information. Would you like me to have someone from the clinic reach out to you by email to help with this?
+[01:20.219] patient: No, please don’t arrange any outreach; I’m just gathering information. I also don’t have a printer—could I complete the forms at the clinic instead?
+[01:32.406] office: Yes. You can complete your intake forms at the clinic. Just arrived a little early for your appointment. And the staff will provide the forms for you to fill out in person.
+[01:38.969] patient: That works for me. Where should I park when I come in for a visit?
+[01:45.359] office: You can park in the free patient parking lot right in front of the building.
+[01:52.000] patient: What steps should I follow to get the intake forms completed before or at the visit?
+[02:09.266] office: You have two options. You can fill out the intake forms online using a secure link sent by text. Or you can complete them in person at the clinic before your appointment. If you choose to do them at the clinic, just arrive a bit early, and the staff will help you get started.
+[02:20.406] patient: I’ll plan to arrive early and complete the forms at the clinic. Thanks for your help. Goodbye.

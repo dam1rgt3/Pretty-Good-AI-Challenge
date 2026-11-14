@@ -1,0 +1,19 @@
+Timestamps are conversation-event receipt times relative to recording start.
+They are approximate, NOT word-aligned. Verify quotations against audio.
+
+[00:12.703] office: This call may be recorded for quality and training purposes.
+[00:18.516] office: Thanks for calling Pivot Point Orthopaedics. We're a pretty good AI. How may I help you today?
+[00:27.188] patient: I’m just planning ahead, not requesting or releasing any records today. How could I arrange for my brother to pick up my records if I can’t come myself?
+[00:47.875] office: If you ever need your brother to pick up your records, the clinic will need your written authorization first. This usually means filling out a release form that names your brother, and gives him permission. You can ask the clinic for the exact steps for the form when you're ready. Would you like more details on how to get that started?
+[00:56.469] patient: Not to start anything today. I haven’t designated or authorized my brother; he’d only be helping with pickup. What arrangements would I need to make for that?
+[01:20.281] office: Understood. If you want your brother to pick up your records in the future, you'll need to provide written permission to the clinic ahead of time. This usually involves filling out a release form with your brother's name and your signature. The clinic will not release records to anyone without your authorization. When you're ready, just contact the clinic to request the form or more details.
+[01:25.735] patient: What collection hours should I plan around if I arrange this in the future?
+[01:46.625] office: You can plan around the clinic's regular hours for picking up records. Today Point Orthopedics is open Monday, Tuesday, and Thursday from nine AM to four Wednesday from twelve PM to seven PM, and Friday from nine AM to twelve PM. It's a good idea to call ahead before coming in to make sure your records are ready.
+[01:50.469] patient: Before I send him, what would still need to be confirmed?
+[02:03.313] office: Before your brother picks up your records, the clinic will need to confirm your written authorization. Your brother's identity, a valid photo ID.
+[02:09.828] office: And that the records are ready for pickup. It's best to call ahead to make sure everything is set before he comes in.
+[02:19.375] patient [interrupted]: Understood. I’ll call ahead to
+[02:19.516] office: Glad I could help.
+[02:25.938] office: Sounds good. Just call ahead to confirm everything is ready before your brother comes in.
+[02:28.219] office: If you have more questions, feel free to ask.
+[02:35.766] patient: That answers my questions. Thank you for your help. Goodbye.

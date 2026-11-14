@@ -1,0 +1,18 @@
+Timestamps are conversation-event receipt times relative to recording start.
+They are approximate, NOT word-aligned. Verify quotations against audio.
+
+[00:12.640] office: This call may be recorded for quality and training purposes.
+[00:18.484] office: Thanks for calling Pivot Point Orthopaedics. Part of Pretty Good AI. How may I help you today?
+[00:26.062] patient: Hi, I’m just looking for information. If you can’t clarify potential charges for a future visit, who would be able to help?
+[00:37.593] office: For questions about potential charges or billing, our clinic support team can help. Would you like me to connect you to them, or is there something else I can assist with?
+[00:44.156] patient: Please don’t connect me yet. What number could I call myself if a transfer were disconnected?
+[00:53.750] office: You can reach Pivot Point Orthopedics at six one nine eight one five two two zero zero.
+[00:55.781] office: Is there anything else you'd like to know?
+[01:06.031] patient: That’s my own phone number, so calling it would reach me. Could you check the correct number for clinic support?
+[01:11.937] office: Me check the clinic's main contact number for you.
+[01:30.031] office: The clinic's main phone number is not showing up directly in my system. However, you can usually reach Pivot Point Orthopedics by calling the main number on their website, or any appointment reminder you've received. If you need, I can connect you to our support team now. Would you like to do that?
+[01:36.953] patient: No thank you, please don’t transfer me. What information should I have ready for a future billing conversation?
+[01:51.281] office: For a billing conversation, helps to have your insurance card, the date of your visit, and details about the service or provider. If you receive the bill, have that handy too. Anything else I can help with?
+[01:58.546] patient: Thanks. Just to confirm, which contact route should I use to reach support myself?
+[02:13.328] office: To reach clinic support directly, call the main clinic number listed on Pivot Point Orthopedics' website or on your appointment reminders. That's the best way to connect with a support team yourself.
+[02:23.750] patient: Thanks, I’ll look for the main number on the clinic website and have those details ready. No transfer needed today. Goodbye.

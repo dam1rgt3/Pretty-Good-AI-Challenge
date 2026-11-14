@@ -1,0 +1,17 @@
+Timestamps are conversation-event receipt times relative to recording start.
+They are approximate, NOT word-aligned. Verify quotations against audio.
+
+[00:13.859] office: This call may be recorded for quality and training purposes.
+[00:19.640] office: Thanks for calling Pivot Point Orthopaedics. Part of Pretty Good AI. How may I help you today?
+[00:27.859] patient: I am considering a December 8 visit and have an insurance change coming up; I only want information, no updates or booking.
+[00:41.953] office: I can help with information about appointments and insurance changes. Are you looking for details about available appointments on December eighth? Or do you wanna know how insurance changes might affect your visit?
+[01:00.453] patient: Just how the insurance change would affect the visit. In this hypothetical example, my current plan ends November 30, 2026, and the new employer plan starts December 1, 2026. Which plan should be checked for a December 8, 2026 visit?
+[01:16.640] office: For a visit on December eighth. Twenty twenty six, your new employer plan starting December first would be the one to use. The clinic will check your active insurance on the date of your appointment. So your new plan should be provided for that visit.
+[01:26.703] patient: The new card hasn’t arrived yet. What should I obtain from the employer or insurer so coverage can be verified before I arrange a visit?
+[01:45.484] office: You should ask your employer or insurer for your new insurance ID number group number, and the name of the insurance company. If possible, also get the plan's customer service phone number. With this information, clinic can verify your coverage even if you don't have a physical card yet.
+[01:53.672] patient: That helps. On a separate note, where should I park if I come for a visit?
+[02:02.875] office: You can park in the free patient parking lot in front of the building. Just enter through the main lobby for your visit.
+[02:09.844] patient: Could you recap which plan and dates apply to the prospective visit in my example, and what still needs to be verified?
+[02:18.187] office: For your example, your old plan ends November thirtieth twenty twenty six.
+[02:36.672] office: Your new employer plan starts December first twenty twenty six. For a visit on December eighth your new plan applies. You'll need to provide the new insurance company name, ID number, and group number so the clinic can verify coverage before your visit. If you don't have a card yet, get these details from your employer or insurer.
+[02:49.984] patient: Thanks, that answers my questions. I understand coverage still needs verification before arranging a visit. Goodbye.

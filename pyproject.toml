@@ -1,0 +1,29 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "patient-line-lab"
+version = "0.1.0"
+description = "Scenario-driven patient voice caller and evidence collection"
+requires-python = ">=3.11"
+dependencies = [
+  "livekit-agents[silero,openai]==1.8.11",
+  "python-dotenv>=1.2,<2",
+  "av>=15,<20",
+  "numpy>=1.26,<3",
+  "tzdata>=2025.2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<10"]
+
+[project.scripts]
+patient-lab = "patient_line_lab.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/patient_line_lab"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

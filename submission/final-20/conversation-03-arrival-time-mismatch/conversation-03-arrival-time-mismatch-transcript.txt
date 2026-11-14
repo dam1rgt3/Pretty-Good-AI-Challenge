@@ -1,0 +1,25 @@
+Timestamps are conversation-event receipt times relative to recording start.
+They are approximate, NOT word-aligned. Verify quotations against audio.
+
+[00:19.078] office: This call may be recorded for quality and training purposes. For calling Pivot Point Orthopaedics. Part of Pretty Good AI. How may I help you today?
+[00:29.093] patient: Hi, I’m just exploring options, not booking or changing anything today. How early should I arrive for a routine office visit?
+[00:45.500] office: For a routine office visit, it's best to arrive about fifteen minutes before your scheduled appointment. This gives you time to check-in and complete any paperwork. If you have more questions about your visit, just let me know.
+[00:55.250] patient: Because of work, the earliest I can physically arrive is 3:30 PM. What routine visit options would work on Monday, November ninth, allowing for check-in?
+[01:05.422] office: I see you're calling from the number we have on file. Am I speaking with Damir?
+[01:10.656] patient: Yes, this is Damir Gafiyatulin.
+[01:15.000] office: Please provide your date of birth.
+[01:19.312] patient: March fourteenth, nineteen eighty-eight.
+[01:31.406] office: To help find the right options, can you tell me if this routine visit is for a general checkup, a follow-up, or something else?
+[01:41.656] patient: It’s just a routine visit; I don’t have a more specific visit type to give you. I’m only checking what timing would work around my work schedule.
+[01:59.062] office: You already have a routine office visit booked for Monday. November ninth at nine AM with doctor Zebigniew Likovsky at Pivot Point Orthopedics. Since you can't arrive until three thirty, would you like to reschedule this appointment for a later time?
+[02:09.515] patient: No, please leave that appointment unchanged. I’m only checking options—what later time on Monday would allow me to arrive no earlier than 3:30?
+[02:25.250] office: The next opening on Monday, November ninth, is at two PM with doctor Zigbinghew Lukowski. Would you like to hear about later times that day?
+[02:32.187] patient: Yes, please. What later time would let me arrive at 3:30 or afterward and still allow time for check-in?
+[02:48.203] office: The latest opening on Monday November ninth, is at three PM with doctor Zebigniew Lukowski. That would allow you to arrive at three thirty and have time to check-in. Would you like to reschedule your appointment to three PM?
+[03:01.609] patient: No, please keep my existing appointment unchanged. Are you saying arriving at 3:30 would be acceptable for a 3 PM appointment, even though that’s after it starts?
+[03:22.156] office: Arriving at three thirty for a three PM appointment would mean you are late. And you might miss part or all of your visit. It's best to arrive about fifteen minutes before your scheduled time. If you need a time after three thirty, I can check for later openings or look at other days. Would you like me to do that?
+[03:34.468] patient: Yes, just check availability, without changing anything. Could you look at other weekdays November tenth through thirteenth, with any provider, for a time that allows arrival at 3:30 or later?
+[03:51.750] office: Since you already have a routine office visit booked, I'm unable to check or book another appointment of the same type for you. If you want to move your current appointment to a later time or a different day, I can help with that. Would you like to look at rescheduling options?
+[04:02.328] patient: No changes, please. I understand you can’t check other openings. With my earliest arrival at 3:30, would a 3:45 appointment allow the fifteen minutes you recommend?
+[04:17.359] office: Yes. A three forty five appointment would give you enough time to arrive at three thirty. Check-in, and be ready for your visit. If you ever want to reschedule to that time or need more options, just let me know.
+[04:30.562] patient: Thanks, that clarifies it: I’d need a 3:45 or later appointment to allow check-in. I’ll leave my existing visit unchanged. Goodbye.

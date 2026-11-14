@@ -1,0 +1,21 @@
+Timestamps are conversation-event receipt times relative to recording start.
+They are approximate, NOT word-aligned. Verify quotations against audio.
+
+[00:13.469] office: This call may be recorded for quality and training purposes.
+[00:19.562] office: Thanks for calling Pivot Point Orthopaedics. Part of Pretty Good AI. How may I help you today?
+[00:25.703] patient: Hi, I’d like to schedule a routine appointment next week. Do you have anything available on Tuesday?
+[00:31.359] office: Can you please provide your full name and date of birth?
+[00:37.531] patient: My name is Damir Gafiyatulin, and my date of birth is March 14, 1988.
+[00:48.312] office: Just to confirm, is this appointment for a general office visit or routine care?
+[00:51.125] patient: Yes, it’s for routine care.
+[01:10.812] office: You already have a routine office visit scheduled for Monday, November sixteenth at three thirty PM with doctor Zabignu Lukowski at Pivot Point Orthopaedics Would you like to keep this appointment, reschedule it to Tuesday, or do something else?
+[01:20.094] patient: I just checked my calendar, and Thursday, November twelfth works for me, not Tuesday. Could you reschedule my existing visit to that Thursday?
+[01:34.562] office: The next opening with doctors Segnu Likoski is Thursday, November twelfth at nine AM in Nashville. Would you like to move your appointment to that time?
+[01:41.406] patient: Yes, please move my routine visit to Thursday, November twelfth at nine AM in Nashville.
+[01:48.172] office: Can you tell me the reason you need to reschedule your appointment?
+[01:54.500] patient: I have a scheduling conflict with the current appointment. Thursday, November twelfth works for me.
+[02:09.375] office: To confirm you want to move your routine office visit with doctor Zabigniew Likosky to Thursday, November twelfth at nine AM in Nashville because of a scheduling conflict. Is that correct?
+[02:13.719] patient: Yes, that’s correct. Please make that change.
+[02:29.672] office: I'm moving your appointment to Thursday, November twelfth, at nine AM with doctor Zebigniew Likoski in Nashville due to your scheduling conflict. One moment while I finalize this for you.
+[02:40.922] office: Your appointment has been moved to Thursday, November twelfth at nine AM with doctor Zeebigniew Lukowski in Nashville. Would you like me to send you a text message with these details?
+[02:54.437] patient: No text message needed, thank you. Thanks for rescheduling my appointment. Goodbye.

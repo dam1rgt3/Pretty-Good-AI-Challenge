@@ -1,0 +1,17 @@
+Timestamps are conversation-event receipt times relative to recording start.
+They are approximate, NOT word-aligned. Verify quotations against audio.
+
+[00:12.782] office: This call may be recorded for quality and training
+[00:20.469] office: Thanks for calling Pivot Point Orthopaedics. Part of Pretty Good AI. How may I help you today?
+[00:31.078] patient: I have a new employer insurance plan, but I don’t have the card yet. Can you confirm whether you’re in network without the plan details before I book?
+[00:42.625] office: I'll need your full name and date of birth to look up your chart before I can check your insurance details. Could you please provide your first and last name along with your date of birth?
+[00:48.875] patient: My name is Damir Gafiyatulin, and my date of birth is March 14, 1988.
+[00:57.578] office: Thanks, Demir. I'll check on your insurance options. One moment.
+[00:59.703] patient [interrupted]: Thank you.
+[01:10.828] office: Thanks, Damir. Since you don't have the card yet, I'll need the insurance company and plan name. Plus the state where the plan is issued. That way I can check if your plan is accepted here. Could you share those details?
+[01:19.032] patient: I don’t have those details with me yet. What’s the best way to get the information you need to verify coverage before booking?
+[01:40.578] office: The best way is to get your insurance card or plan details from your employer as soon as possible. Once you have the company name, plan name, and state, I can check if your plan is accepted and help you book an appointment. If you prefer, I can also send you a text link to upload your insurance card when you get it. Would you like me to send that link now?
+[01:50.125] patient: No text link, thank you. Once you check whether the plan is accepted, would I still need to confirm my specific coverage and costs with the insurer?
+[02:07.141] office: Yes. Even if your plan is accepted here, you'll still need to confirm your specific coverage and costs. With your insurance company. We can check if your plan is a network but only your insurer can confirm your benefits, copays, and out of pocket costs.
+[02:09.328] office: Is there anything else I can help with?
+[02:21.703] patient: That answers my questions. I’ll get the plan details from my employer and confirm my benefits and costs with the insurer. Thank you, goodbye.
