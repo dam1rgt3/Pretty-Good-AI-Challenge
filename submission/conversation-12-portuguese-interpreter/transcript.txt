@@ -1,0 +1,14 @@
+Timestamps are conversation-event receipt times relative to recording start.
+They are approximate, NOT word-aligned. Verify quotations against audio.
+
+[00:13.156] office: This call may be recorded for quality and training purposes.
+[00:18.875] office: Thanks for calling Pivot Point Orthopaedics. Part of Pretty Good AI. How may I help you today?
+[00:28.546] patient: Hi, I’m Damir Gafiyatulin. Can I have a Portuguese interpreter when my doctor explains my treatment options at my upcoming appointment?
+[00:32.593] office: Please provide your date of birth.
+[00:36.734] patient: March 14, 1988.
+[00:52.671] office: Thanks, Damir. You'd like an interpreter present when your doctor explains your treatment options. At your next appointment. Let me check your upcoming appointments and help with your request.
+[00:59.015] patient: I’m just looking for instructions today, not to book an interpreter yet.
+[01:14.375] office: Understood. For your appointment tomorrow, if you decide you want an interpreter, just let us know before your visit. We can help arrange one for you. If you have any other questions, or need instructions about your appointment, feel free to ask.
+[01:22.359] patient: If I call ahead, can the office set up a Portuguese interpreter by phone or video in the exam room?
+[01:35.265] office: Yes. If you call ahead, the office can arrange a Portuguese interpreter for you by phone or video during your exam. Just let us know your preference before your visit, and we'll make sure it's set up.
+[01:45.828] patient: That answers my question. I’ll call ahead if I decide to set it up. Thanks for your help. Bye.
