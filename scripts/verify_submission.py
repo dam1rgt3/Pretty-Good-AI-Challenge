@@ -14,7 +14,8 @@ EVIDENCE = ROOT / "submission"
 
 
 def verify_audio(path, expected_seconds):
-    peaks = np.zeros(2)
+    energy = np.zeros(2)
+    cross_product = 0.0
     duration = 0.0
     with av.open(str(path)) as container:
         stream = container.streams.audio[0]
@@ -23,10 +24,15 @@ def verify_audio(path, expected_seconds):
                 raise ValueError(f"Expected stereo audio: {path.name}")
             values = frame.to_ndarray().astype(np.float64)
             channels = values if frame.format.is_planar else values.reshape(-1, 2).T
-            peaks = np.maximum(peaks, np.abs(channels).max(axis=1))
+            energy += np.sum(channels * channels, axis=1)
+            cross_product += np.dot(channels[0], channels[1])
             duration += frame.samples / frame.sample_rate
-    if min(peaks) <= 0 or abs(duration - expected_seconds) > 0.3:
+    if min(energy) <= 0 or abs(duration - expected_seconds) > 0.3:
         raise ValueError(f"Silent channel or unexpected duration: {path}")
+    # Two copies of one track can differ slightly after Opus encoding.
+    similarity = abs(cross_product) / np.sqrt(energy[0] * energy[1])
+    if similarity > 0.99999:
+        raise ValueError(f"Duplicated audio channels: {path}")
     return duration
 
 

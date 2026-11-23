@@ -1,5 +1,8 @@
+from pathlib import Path
+
 import av
 import numpy as np
+import pytest
 
 from patient_line_lab.recording import RATE, encode_ogg
 from patient_line_lab.recording import align_received_frames
@@ -36,3 +39,14 @@ def test_ogg_contains_two_distinct_channels(tmp_path):
         assert np.sqrt(np.mean(decoded[0] ** 2)) > 0.01
         assert np.sqrt(np.mean(decoded[1] ** 2)) > 0.01
         assert abs(np.corrcoef(decoded)[0, 1]) < 0.1
+
+
+def test_evidence_check_rejects_one_track_copied_to_both_channels(tmp_path, monkeypatch):
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "scripts"))
+    from verify_submission import verify_audio
+
+    tone = (5000 * np.sin(2 * np.pi * 440 * np.arange(RATE) / RATE)).astype(np.int16)
+    path = tmp_path / "duplicate.ogg"
+    encode_ogg(path, np.stack([tone, tone]))
+    with pytest.raises(ValueError, match="Duplicated audio channels"):
+        verify_audio(path, 1.0)

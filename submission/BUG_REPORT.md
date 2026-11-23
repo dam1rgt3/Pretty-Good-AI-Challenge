@@ -24,7 +24,7 @@ At 7:18 p.m. in the clinic's local time the receptionist described that morning'
 
 ### The caller’s number given as the clinic number
 
-Asked where to call billing, the receptionist supplied the caller’s own number. The clinic directory and the demo configuration were outside the test.
+Asked where to call billing, the receptionist confirmed the caller’s own number as the clinic’s main line. The clearest evidence is the full readback at 00:59, after the caller supplied his digits. The clinic directory and the demo configuration were outside the test.
 
 **Expected handling.** Withdraw a number identified as the caller’s. Offer a verified contact route or explain how to find one. [Conversation 05, 00:40–01:27](conversation-05-billing-callback/comments.md)
 

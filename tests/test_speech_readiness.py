@@ -75,7 +75,8 @@ def test_packaged_fixture_is_mono_pcm():
 def test_tts_preflight_streams_text_and_requires_audible_frames(monkeypatch):
     engine = MagicMock()
     engine.aclose = AsyncMock()
-    stream = engine.stream.return_value.__aenter__.return_value
+    stream = MagicMock()
+    engine.stream.return_value.__aenter__.return_value = stream
     stream.__aiter__.return_value = [
         SimpleNamespace(frame=SimpleNamespace(samples_per_channel=2, data=[0, 400]))
     ]

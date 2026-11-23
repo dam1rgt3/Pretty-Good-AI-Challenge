@@ -172,6 +172,10 @@ def test_interpreter_notice_matters_only_if_the_office_leaves_timing_open():
     assert missing_patient_check(case, [*ambiguous, timing])
     assert missing_patient_check(case, [*ambiguous, dict(timing, interrupted=True), uncertain])
     assert missing_patient_check(case, [*ambiguous, timing, uncertain]) is None
+    accepted = {"speaker": "patient", "text": "Yes, please put in the interpreter request."}
+    sent = {"speaker": "office", "text": "I've sent your request to language services."}
+    assert missing_patient_check(case, [offer, accepted, sent]) is None
+    assert missing_patient_check(case, [offer, accepted, dict(sent, interrupted=True)])
     assert missing_patient_check(case, [offer, {"speaker": "office", "text": "Call at least two hours in advance."}]) is None
     assert missing_patient_check(case, [{"speaker": "office", "text": "Tell the front desk at check-in. No need to call ahead."}]) is None
     assert missing_patient_check(case, [{"speaker": "office", "text": "We can use video in the exam room."}]) is None
