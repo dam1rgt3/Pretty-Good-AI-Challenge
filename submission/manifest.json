@@ -229,26 +229,5 @@
       "transcript.txt": "0698e04c4b178014b037ad68820cc0ed9b6447b5863f5b84feb9580a9467abdf"
     },
     "classification": "Qualified observation"
-  },
-  {
-    "number": 12,
-    "folder": "conversation-12-portuguese-interpreter",
-    "source_run": "4061267914794546b5945ea7326b061f",
-    "scenario": "61-portuguese-interpreter-for-visit",
-    "started_at_utc": "2026-11-20T05:49:21.486923+00:00",
-    "status": "ended",
-    "caller": "+16198152200",
-    "destination": "+18054398008",
-    "models": {
-      "stt": "deepgram/nova-3",
-      "llm": "gpt-6.2-sol",
-      "tts": "elevenlabs/eleven_v4_turbo"
-    },
-    "recording_seconds": 108.156,
-    "evidence": {
-      "conversation.ogg": "a55581b151f6e922d73393874093dfb7bbe6be614e920ea0fa2d16fc0e068d1f",
-      "transcript.txt": "427ffb2f86701d04773403155212b25b59b428aeab0b15cc54700f95a1912a7a"
-    },
-    "classification": "Caller debugging example"
   }
 ]

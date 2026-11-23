@@ -12,7 +12,7 @@ This version uses a new voice and follows unfinished requests through the conver
 - **Two calls about $400.** In the first call, the caller reports one posted transaction and one pending transaction. In the second, the office reads the note back before the caller repeats any numbers. Listen at **00:47** in the second recording. [Original report](submission/conversation-02-payment-original/comments.md) · [Follow-up and side-by-side comparison](submission/conversation-03-payment-readback/comments.md)
 - **An unsigned intake form.** In a different case the office tells the caller to leave an inaccurate medical summary unsigned. Listen at **01:18** to compare the advice with the weight case. [Conversation 07](submission/conversation-07-family-history/comments.md)
 
-[All 12 recordings, transcripts and reviews](submission/README.md) · [Bug report](submission/BUG_REPORT.md) · [Architecture and design choices](docs/ARCHITECTURE.md) · [Calling code](src/patient_line_lab/agent.py)
+[All 11 recordings, transcripts and reviews](submission/README.md) · [Bug report](submission/BUG_REPORT.md) · [Architecture and design choices](docs/ARCHITECTURE.md) · [Calling code](src/patient_line_lab/agent.py)
 
 ### One change you can replay
 
@@ -53,11 +53,11 @@ The only destination is **+18054398008**. The caller number used for all submitt
 
 These checks run without a phone call. The verifier checks original file hashes, decodes both audio channels and checks local links. For each case the [listening index](submission/README.md) separates observations about the caller from what the office actually said.
 
-On November 22 the package was installed in a fresh Python 3.12 environment on Windows. All 243 tests passed. The model download, dependency check, configuration check and scenario listing completed. The evidence check decoded 28 minutes 45 seconds across 12 calls. Provider balance and live telephone connectivity depend on the accounts used at runtime.
+On November 22 the package was installed in a fresh Python 3.12 environment on Windows. All 243 tests passed. The model download, dependency check, configuration check and scenario listing completed. The evidence check decoded 26 minutes 57 seconds across 11 calls. Provider balance and live telephone connectivity depend on the accounts used at runtime.
 
 ## Videos
 
 - [Project walkthrough](https://www.loom.com/share/58a00d52a0694185b743a36031a18742) · How the caller works, with a two-call billing example.
-- [AI debugging session](https://www.loom.com/share/9d7f0b93a83f48a2a7f953e5267a2e15) · Tracing the interpreter call’s early goodbye to the scenario instructions. [Listen to the original call · 1:48](submission/conversation-12-portuguese-interpreter/conversation.ogg) · [Read conversation 12 and the debugging notes](submission/conversation-12-portuguese-interpreter/comments.md)
+- [AI debugging session](https://www.loom.com/share/9d7f0b93a83f48a2a7f953e5267a2e15) · Tracing the interpreter call’s early goodbye to the scenario instructions.
 
 The [first submission](https://github.com/dam1rgt3/patient-line-lab/tree/submission-v1) contains the earlier videos and recordings.

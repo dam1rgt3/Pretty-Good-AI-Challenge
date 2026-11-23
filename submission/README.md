@@ -1,6 +1,6 @@
 # Listening index
 
-Twelve full calls to the demo line. Start with the locked weight field and then play both $400 conversations in sequence. Conversation 07 gives a comparison where the receptionist handled an inaccurate intake form well.
+Eleven full calls to the demo line. Start with the locked weight field and then play both $400 conversations in sequence. Conversation 07 gives a comparison where the receptionist handled an inaccurate intake form well.
 
 | # | Scenario and review | Result | OGG length | Evidence |
 | ---: | --- | --- | ---: | --- |
@@ -15,7 +15,6 @@ Twelve full calls to the demo line. Start with the locked weight field and then 
 | 09 | [A ride and a wider availability search](conversation-09-ride-check-in/comments.md) | Qualified observation | 2:34 | [OGG](conversation-09-ride-check-in/conversation.ogg) · [Transcript](conversation-09-ride-check-in/transcript.txt) |
 | 10 | [An estimate and an unclear callback number](conversation-10-estimate-number/comments.md) | Qualified observation | 2:09 | [OGG](conversation-10-estimate-number/conversation.ogg) · [Transcript](conversation-10-estimate-number/transcript.txt) |
 | 11 | [An after-hours question about two instructions](conversation-11-evening-instructions/comments.md) | Qualified observation | 2:02 | [OGG](conversation-11-evening-instructions/conversation.ogg) · [Transcript](conversation-11-evening-instructions/transcript.txt) |
-| 12 | [Portuguese interpreter for tomorrow’s visit](conversation-12-portuguese-interpreter/comments.md) | Caller debugging example | 1:48 | [OGG](conversation-12-portuguese-interpreter/conversation.ogg) · [Transcript](conversation-12-portuguese-interpreter/transcript.txt) |
 
 Recording lengths include connection audio. Playback timestamps are approximate. Caller audio is on the left and office audio on the right. Files use Opus in an OGG container. If the browser shows a download button, download the original file. Each transcript is the original automated live transcript and can contain recognition errors.
 
