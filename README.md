@@ -31,14 +31,14 @@ Copy-Item .env.example .env
 Fill in the provider settings and test patient from the [setup guide](docs/SETUP.md). Download the voice activity model once and check the configuration:
 
 ```powershell
-.venv/Scripts/python -m patient_line_lab.agent download-files
-./run.ps1 doctor
+.venv/Scripts/python -m livekit.agents download-files
+.venv/Scripts/patient-lab.exe doctor
 ```
 
-After setup, the following command places **one paid call** about the two $400 entries. It starts the worker, checks streaming speech, connects the call and saves both speakers under `runs/<run-id>/`. This scenario permits asking billing to review the reported entries. Use `./run.ps1 scenarios` to inspect other goals.
+After setup, the following command places **one paid call** about the two $400 entries. It starts the worker, checks streaming speech, connects the call and saves both speakers under `runs/<run-id>/`. This scenario permits asking billing to review the reported entries. Use `.venv/Scripts/patient-lab.exe scenarios` to inspect other goals.
 
 ```powershell
-./run.ps1 call 68-two-four-hundred-card-entries
+.venv/Scripts/patient-lab.exe call 68-two-four-hundred-card-entries
 ```
 
 The only destination is **+18054398008**. The caller number used for all submitted calls is **+16198152200**. Calling requires access to the original authorized outbound number, an active trunk and available provider accounts. The follow-up in conversation 03 depends on the earlier interaction.
@@ -52,6 +52,8 @@ The only destination is **+18054398008**. The caller number used for all submitt
 ```
 
 These checks run without a phone call. The verifier checks original file hashes, decodes both audio channels and checks local links. For each case the [listening index](submission/README.md) separates observations about the caller from what the office actually said.
+
+On November 22 the package was installed in a fresh Python 3.12 environment on Windows. All 243 tests passed. The model download, dependency check, configuration check and scenario listing completed. The evidence check decoded 26 minutes 57 seconds across 11 calls. Provider balance and live telephone connectivity depend on the accounts used at runtime.
 
 ## Videos
 
