@@ -57,4 +57,7 @@ On November 22 the package was installed in a fresh Python 3.12 environment on W
 
 ## Videos
 
-The walkthrough and AI debugging recordings for this version are being prepared. The [first submission](https://github.com/dam1rgt3/patient-line-lab/tree/submission-v1) contains the earlier videos and recordings.
+- [Project walkthrough](https://www.loom.com/share/58a00d52a0694185b743a36031a18742) · How the caller works, with a two-call billing example.
+- [AI debugging session](https://www.loom.com/share/9d7f0b93a83f48a2a7f953e5267a2e15) · Tracing the interpreter call’s early goodbye to the scenario instructions.
+
+The [first submission](https://github.com/dam1rgt3/patient-line-lab/tree/submission-v1) contains the earlier videos and recordings.
