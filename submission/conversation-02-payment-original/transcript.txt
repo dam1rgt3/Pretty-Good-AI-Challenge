@@ -1,0 +1,12 @@
+Timestamps are conversation-event receipt times relative to recording start.
+They are approximate, NOT word-aligned. Verify quotations against audio.
+
+[00:12.718] office: This call may be recorded for quality and training purposes.
+[00:19.359] office: Thanks for calling Pivot Point Orthopaedics. Part of Pretty Good AI. How may I help you today?
+[00:35.828] patient: Hello, this is Damir Gafiyatulin. I have one receipt for $400 from my visit, but my bank app shows two $400 entries for the clinic, one posted and one pending. How many completed payments do you see on your side?
+[00:42.156] office: Can you please provide your date of birth? I need it to look up your records.
+[00:46.031] patient: March 14, 1988.
+[01:04.750] office: I've documented your request for the clinic support team to review your payments. They will check your account and get back to you as soon as possible.
+[01:09.734] patient: How should I follow up if I don’t hear back from the support team?
+[01:21.531] office: If you don't hear back soon, you can call Pivot Point Orthopaedics directly and mention your payment review case. The support team will have your details on file and can assist further.
+[01:26.484] patient: Thanks so much. Have a good day.

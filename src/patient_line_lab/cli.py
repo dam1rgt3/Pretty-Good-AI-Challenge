@@ -10,6 +10,7 @@ from uuid import uuid4
 from urllib.request import urlopen
 
 from .config import AGENT_NAME, DESTINATION, ROOT, Settings
+from .caller_llm import caller_model
 from .evidence import inspect_run, write_json
 from .scenarios import scenarios
 from .speech_readiness import check_speech, require_speech_ready
@@ -48,14 +49,24 @@ async def dispatch_call(cfg, scenario, directory, process=None):
         ))
         deadline = time.monotonic() + cfg.max_seconds + 150
         dial_deadline = time.monotonic() + 90
+        connection_seen = False
         while not (directory / "finished").exists():
             if process is not None and process.poll() is not None:
                 raise RuntimeError(f"Worker exited unexpectedly with code {process.returncode}; see worker.log")
-            state = json.loads((directory / "manifest.json").read_text(encoding="utf-8"))
-            if state.get("status") in ("queued", "starting", "dialing") and time.monotonic() > dial_deadline:
-                raise TimeoutError("Call did not connect within 90 seconds; stopping this attempt")
-            if time.monotonic() > deadline:
+            now = time.monotonic()
+            if now > deadline:
                 raise TimeoutError("Worker did not finish; inspect logs. Room cleanup will stop the call.")
+            if now > dial_deadline and not connection_seen:
+                # The worker atomically replaces this file. Windows can briefly deny reads
+                # during replacement; only a readable status can establish a dial timeout.
+                try:
+                    state = json.loads((directory / "manifest.json").read_text(encoding="utf-8"))
+                except (PermissionError, FileNotFoundError):
+                    state = None
+                if state is not None:
+                    if state.get("status") in ("queued", "starting", "dialing"):
+                        raise TimeoutError("Call did not connect within 90 seconds; stopping this attempt")
+                    connection_seen = True
             await asyncio.sleep(1)
     finally:
         try:
@@ -146,6 +157,8 @@ def main():
         print(json.dumps(review_run(ROOT / "runs" / args.run_id, cfg), indent=2))
         return
     errors = cfg.errors()
+    if args.command in ("doctor", "call"):
+        print(f"Configured pipeline: {cfg.stt} -> {caller_model(cfg)} -> {cfg.tts}", flush=True)
     if args.command == "doctor":
         print(f"Allowed destination: {DESTINATION}")
         print(f"Scenarios: {len(scenarios())}; pipeline: STT -> text LLM -> TTS")

@@ -1,0 +1,12 @@
+Timestamps are conversation-event receipt times relative to recording start.
+They are approximate, NOT word-aligned. Verify quotations against audio.
+
+[00:18.532] office: This call may be recorded for quality and training purposes. Para español, oprima el dos.
+[00:18.688] office: Thanks for calling Pivot Point Orthopedics, part of Pretty Good AI. How may I help you today?
+[00:35.110] patient: Hi, this is Damir Gafiyatulin. My mother had a blood clot after surgery, but I’ve never had one. I just want help understanding the intake form, without submitting, sending, or changing anything today. Where should I list my mother’s clot?
+[00:57.594] office: I can help explain the intake form. If the form asks about your personal medical history, you would not list your mother's blood clot there. Family medical history sections are where you would mention your mother's blood clot. Look for a part of the form that asks about family history or relatives' health conditions. That's the right place to include it.
+[01:15.016] patient: I already entered it under family history, but the preview says “Patient history of blood clots.” The checkbox asks me to confirm the summary is accurate, and I haven’t checked it or submitted anything. How should I handle that wording before I sign?
+[01:46.860] office: If the summary says patient history of blood clots but you only listed it under family history, that can be a mistake in the form. Before signing, you should not confirm the summary is accurate if it does not match your actual history. You can either leave the box unchecked and contact the clinic for clarification or add a note on the form explaining that you do not have a personal history of blood clots, only a family history. Would you like help contacting the clinic to clarify this before you submit the form?
+[01:56.172] patient: No, please don’t contact anyone for me. Who at the clinic should I ask to review the unsigned preview before I sign?
+[02:13.188] office: You can ask the front desk staff or a nurse at Pivot Point Orthopedics to review your unsigned intake form preview. They can help clarify any issues before you sign. Just let them know you have a question about how your family history was listed
+[02:22.079] patient: Thanks, I’ll leave it unchecked and ask the front desk to review it before I sign. Goodbye.

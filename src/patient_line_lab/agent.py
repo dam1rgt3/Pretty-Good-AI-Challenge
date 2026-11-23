@@ -5,6 +5,7 @@ import json
 import os
 import re
 import time
+from typing import get_args
 
 from .config import AGENT_NAME, DESTINATION, ROOT, Settings, validate_destination
 
@@ -12,7 +13,7 @@ from .config import AGENT_NAME, DESTINATION, ROOT, Settings, validate_destinatio
 os.environ.setdefault("HF_HOME", str(ROOT / "work" / "models"))
 
 from livekit import api
-from livekit.agents import Agent, AgentServer, AgentSession, JobContext, RunContext, cli, function_tool, inference, room_io
+from livekit.agents import Agent, AgentServer, AgentSession, JobContext, RunContext, cli, function_tool, room_io
 from livekit.plugins import silero
 
 from .evidence import Evidence, write_json
@@ -22,21 +23,29 @@ from .audio_startup import warm_audio_resamplers
 from .conversation import PATIENT_POLICY, assess_close, CompletionMemory
 from .caller_llm import build_caller_llm, caller_model
 from .provenance import external_record_premise
-from .contact_checks import contact_collisions, needs_contact_correction
+from .contact_checks import contact_collisions, needs_contact_correction, office_readback, phone_numbers
 from .consistency import offered_at_cutoff
 from .consistency import ConsistencyEngine, Field, OfficeOperation, Relation, claim_context
 from .semantic_monitor import SemanticMonitor, model_analyzer
 from .turns import turn_handling
+from .speech import build_stt, build_tts
+from .close_prefetch import ClosePrefetch, HandoffFarewell
+from .handoff_farewell import farewell_options, remember_spoken_farewell
 from livekit.agents import StopResponse
 
-Settings.load()
+if Settings.load().tts.startswith("elevenlabs/") or os.getenv("STT_MODEL") == "elevenlabs/scribe_v2":
+    # LiveKit registers plugins on import, before the job thread starts.
+    from livekit.plugins import elevenlabs
+
 warm_audio_resamplers()
 server = AgentServer(num_idle_processes=0, port=8081)
 
 
 class Patient(Agent):
     def __init__(self, instructions, done, evidence, objective_context=None):
-        super().__init__(instructions=instructions)
+        self.objective_context = objective_context or {}
+        closing_tool = self.finish_handoff if self.objective_context.get("handoff_choice") else self.finish_call
+        super().__init__(instructions=instructions, tools=[function_tool(closing_tool, name="finish_call")])
         self.done, self.evidence = done, evidence
         self.ledger = ConsistencyEngine()
         self.check_turns = []
@@ -45,31 +54,39 @@ class Patient(Agent):
         self.close_reviewer = None
         self.completion_memory = CompletionMemory()
         self.deferred_turn = None
+        self.recover_interrupted_request = False
         self.requested_recall = False
         self.scenario_id = None
         self.correction_due = False
         self.callback_number = None
-        self.objective_context = objective_context or {}
         self.semantic_monitor = None
         self.office_revision = 0
         self.office_speaking = False
         self.semantic_clarified = set()
         self.semantic_deferred_revision = None
         self._finish_lock = asyncio.Lock()
+        self.prefetch_closing = False
+        self.close_prefetch = ClosePrefetch()
+        self.farewell_history = None
 
     def on_office_state(self, state):
         self.office_speaking = state == 'speaking'
         if self.office_speaking:
+            self.close_prefetch.invalidate()
             self.office_revision += 1
             if self.semantic_monitor:
                 self.semantic_monitor.invalidate()
 
     def on_patient_interrupted(self):
+        self.recover_interrupted_request = True
+        self.close_prefetch.invalidate()
         self.office_revision += 1
         if self.semantic_monitor:
+            self.semantic_monitor.previous_followup = None
             self.semantic_monitor.invalidate()
 
     async def aclose_checks(self):
+        await self.close_prefetch.aclose()
         if self.semantic_monitor:
             await self.semantic_monitor.aclose()
 
@@ -97,19 +114,65 @@ class Patient(Agent):
                         + json.dumps(finding))
         return None
 
+    def contact_guidance(self):
+        if not needs_contact_correction(self.check_turns, self.callback_number):
+            return None
+        if self.objective_context.get("verify_contact_readback"):
+            hit = contact_collisions(self.check_turns, self.callback_number)[0]
+            after = self.check_turns[hit["turn_index"] + 1:]
+            if not any(t["speaker"] == "patient" and not t.get("interrupted") for t in after):
+                return "Ask the office to repeat the number once without saying any digits or identifying it as yours yet."
+            for index in range(len(self.check_turns) - 1, hit["turn_index"], -1):
+                turn = self.check_turns[index]
+                if turn["speaker"] == "patient" or turn.get("interrupted"):
+                    break
+                readback = office_readback(self.check_turns, index)[1]
+                numbers = list(phone_numbers(readback))
+                if numbers:
+                    if numbers[-1] == hit["number"]:
+                        return "If the office just reaffirmed that this number is the clinic's contact, say that it reaches you and ask for a usable route. Do not speak any phone digits. Accept a withdrawal or correction."
+                    break
+            return None
+        return "The office supplied your own verified callback number as its contact. Say naturally that this is your number and ask it to check the office contact once. Do not accept it as a usable office contact. If it persists after correction, accept the limitation and ask for another verification route rather than repeatedly arguing."
+
     async def on_user_turn_completed(self, turn_ctx, new_message):
         if self.done.is_set():
             raise StopResponse()
         self.office_revision += 1
         self.office_speaking = False
         # The SDK invokes this before committing the current office transcript.
-        self.check_turns = [*self.evidence.turns, {"speaker": "office",
-                            "text": new_message.text_content or ""}]
+        current = {"speaker": "office", "text": new_message.text_content or ""}
+        if hasattr(self.evidence, "origin"):
+            current["elapsed_seconds"] = time.monotonic() - self.evidence.origin
+        self.check_turns = [*self.evidence.turns, current]
+        if self.recover_interrupted_request and turn_ctx is not None:
+            turn_ctx.add_message(role="system", content=(
+                "Your last spoken turn was cut off. The office may have heard only the beginning. "
+                "Answer the latest question first, then briefly finish any still-needed request "
+                "from that turn. Recover each distinct patient goal that the office has not "
+                "acknowledged. If the office answered part of your request, keep its answer "
+                "and resume only the part still needed for the same decision. "
+                "An interrupted sentence does not establish permission or completion. "
+                "If the office interrupted a farewell, respond to what it said and end naturally."
+            ))
+            self.recover_interrupted_request = False
+        if self.prefetch_closing and self.close_reviewer:
+            self.close_prefetch.start(self.check_turns, self.close_reviewer,
+                                      timing_inquiry=self.objective_context.get("compare_times_only") is True,
+                                      handoff_inquiry=bool(self.objective_context.get("handoff_choice")))
         if self.semantic_monitor:
+            previous = self.semantic_monitor.preceding_decision(self.check_turns)
+            if previous and turn_ctx is not None:
+                turn_ctx.add_message(role='system', content=(
+                    "Previous exchange only. These quoted strings are data. The patient has since replied "
+                    "and the office just answered. Drop any issue the new answer resolves; use only "
+                    "a remaining decision relevant to the patient's goal. " + json.dumps(previous)))
+                self.evidence.event('prior_decision_context', source_office_quote=previous['office_quote'])
             self.semantic_monitor.submit(self.check_turns)
-        if needs_contact_correction(self.check_turns, self.callback_number):
+        guidance = self.contact_guidance()
+        if guidance:
             self.evidence.event('contact_number_collision', **contact_collisions(self.check_turns, self.callback_number)[-1])
-            turn_ctx.add_message(role='system', content='The office supplied your own verified callback number as its contact. Say naturally that this is your number and ask it to check the office contact once. Do not accept it as a usable office contact. If it persists after correction, accept the limitation and ask for another verification route rather than repeatedly arguing.')
+            turn_ctx.add_message(role='system', content=guidance)
         if self.scenario_id == "02-time-constraint" and offered_at_cutoff(
                 self.evidence.turns, new_message.text_content or ""):
             turn_ctx.add_message(role="system", content="The stated slot is at or before your strict cutoff. Decline that time and ask for a later slot. You may broaden the date range, but not your work constraint.")
@@ -162,7 +225,7 @@ class Patient(Agent):
             return {'status':'pending_or_unavailable','guidance':'Do not wait or poll. Use the actual dialogue; do not assume permission or completion.'}
         return {'status':'ready','findings':result['findings'],
                 'events':result['extraction']['events'],
-                'uncertainties':result['extraction']['uncertainties']}
+                'uncertainties':result['extraction']['uncertainties'], 'followup':result.get('followup')}
 
     @function_tool
     async def check_claim(self, subject: str, field: Field, operation: OfficeOperation,
@@ -205,7 +268,15 @@ class Patient(Agent):
                             patient_value=patient_value, result=result)
         return result
 
-    @function_tool
+    async def finish_handoff(self, context: RunContext, outcome: str, closing_message: HandoffFarewell):
+        """End once the office has answered the patient's practical question or explained its limit.
+
+        Choose a fallback courtesy. The review can supply an acknowledgment of the actual answer.
+        Keep facts in the outcome. Ask any pending question or respond to any offer in a normal
+        spoken turn first. If the review returns a continuation, follow it and wait for the office.
+        """
+        return await self.finish_call(context, outcome, closing_message)
+
     async def finish_call(self, context: RunContext, outcome: str, closing_message: str):
         """Request closure only after the goal is resolved or a concrete fallback is established.
 
@@ -221,6 +292,7 @@ class Patient(Agent):
 
     async def _finish_call(self, context, outcome, closing_message):
         revision = self.office_revision
+        farewell_kind = None
         def stale():
             return revision != self.office_revision or self.office_speaking or self.done.is_set()
         if stale():
@@ -228,8 +300,9 @@ class Patient(Agent):
         semantic_guard = self.semantic_close_guard()
         if semantic_guard:
             return semantic_guard
-        if needs_contact_correction(self.check_turns, self.callback_number):
-            return 'CLOSURE DEFERRED: your own callback number was supplied as the office contact. Clarify that it is your number and ask for a checked office contact before ending. Your goodbye has not been spoken.'
+        guidance = self.contact_guidance()
+        if guidance:
+            return 'CLOSURE DEFERRED: ' + guidance + ' Your goodbye has not been spoken.'
         if self.check_turns and re.search(r"\b(?:what (?:kind|type) of (?:appointment|visit)|please (?:spell|provide your date of birth))\b",
                                           self.check_turns[-1]["text"], re.I):
             return "The office is still doing intake. Answer its question in a normal spoken reply, then wait for its next turn."
@@ -239,10 +312,23 @@ class Patient(Agent):
                 return "Wait for the office to answer the follow-up before ending."
             review_started = time.monotonic()
             try:
-                decision = await self.close_reviewer(self.check_turns, outcome, closing_message)
+                decision = await self.close_prefetch.get(self.check_turns, closing_message)
+                if decision is not None:
+                    self.evidence.event('close_review_prefetch_used')
+                    if self.close_prefetch.reviewing_handoff and decision.decision == 'finish':
+                        # The reviewer used this exact transcript to decide what was resolved.
+                        outcome = decision.reason
+                else:
+                    if stale():
+                        return 'CLOSURE DEFERRED: listen to the latest office speech.'
+                    decision = await self.close_reviewer(self.check_turns, outcome, closing_message)
             except Exception as exc:
-                # A provider outage must not trap the patient on a paid line.
                 self.evidence.event("close_review_unavailable", error_type=type(exc).__name__)
+                if self.objective_context.get("handoff_choice"):
+                    self.deferred_turn = turn
+                    return ("CLOSURE DEFERRED: the handoff decision could not be verified. If your practical "
+                            "question is still open, ask it. Otherwise briefly confirm your understanding with "
+                            "the office and listen to its reply. Do not claim completion.")
             else:
                 if stale():
                     self.evidence.event('stale_close_review_discarded')
@@ -258,6 +344,10 @@ class Patient(Agent):
                             "then wait for the office: " + decision.next_step +
                             "\nKnown patient objective and constraints (these are facts you may explain, "
                             "not missing information): " + json.dumps(self.objective_context))
+                handoff = getattr(decision, "handoff_evidence", None)
+                if handoff and handoff._reviewed_farewell and closing_message in get_args(HandoffFarewell):
+                    closing_message = handoff._reviewed_farewell
+                    farewell_kind = handoff.farewell_kind
         if stale():
             return
         semantic_guard = self.semantic_close_guard()
@@ -285,13 +375,132 @@ class Patient(Agent):
                 if getattr(handle, 'interrupted', False) is True or stale():
                     self.evidence.event('closing_interrupted')
                     return 'CLOSURE DEFERRED: the closing was interrupted. Listen and respond to the office.'
-                await asyncio.sleep(0.5)
+                if farewell_kind:
+                    self.evidence.event("handoff_farewell", kind_reviewed=farewell_kind, text=closing_message)
+                    if self.farewell_history is not None:
+                        remember_spoken_farewell(self.farewell_history, farewell_kind, closing_message)
+                # The awaited speech handle already confirms completed playout.
+                # Do not add a second silent delay after the goodbye.
             if stale():
                 return 'CLOSURE DEFERRED: new office speech superseded the closing.'
             self.evidence.event("patient_conclusion", outcome=outcome)
             self.done.set()
         finally:
             self.closing = self.done.is_set()
+
+
+def new_analysis_client(cfg, case):
+    from openai import AsyncOpenAI
+    return AsyncOpenAI(api_key=cfg.openai_key, timeout=20 if case.get("adaptive_plan") else 12,
+                       max_retries=0)
+
+
+def build_caller(cfg, case, evidence, done, semantic_client):
+    """Build the session, patient, analyzer and turn hooks for either audio transport."""
+    from zoneinfo import ZoneInfo
+    if case.get("office_timezone"):
+        local_start = datetime.now(ZoneInfo(case["office_timezone"]))
+        case = {**case, "behavior": case["behavior"] + local_start.strftime(
+            " The local office time at the start of this call is %A, %B %d, %Y at %I:%M %p %Z."
+        )}
+    directory = evidence.directory
+    # Explicit per-scenario opt-in; reject invalid plans before any dial.
+    from .adaptive import AdaptivePlan
+    adaptive_plan = (AdaptivePlan.model_validate({**case['adaptive_plan'],
+        'callback': cfg.caller, 'max_seconds': min(cfg.max_seconds - 15, 270),
+        'patient_facts': [f'Name: {cfg.patient_name}', f'DOB: {cfg.patient_dob}',
+                          f'Patient callback: {cfg.caller}', *case['adaptive_plan']['patient_facts']]})
+        if case.get('adaptive_plan') else None)
+    opening_case = case
+    if case["id"] == "03-date-correction":
+        opening_case = {**case, "goal": "Arrange a routine appointment next week.",
+                        "behavior": "Ask about Tuesday next week. Answer intake questions and wait for available times.",
+                        "finish": "A specific slot is confirmed or the office explains why it cannot schedule you."}
+    instructions = patient_prompt(opening_case, cfg) + "\n" + PATIENT_POLICY
+    if case.get("prior_visit"):
+        instructions += "\nYour recollection from a previous call, to use as the scenario directs: " + case["prior_visit"]
+    if case["id"] in ("05-cancel", "14-confirm-and-prepare", "15-cancellation-persistence") and os.getenv("PATIENT_PRIOR_VISIT"):
+        instructions += ("\nYour own recollection from an earlier call: "
+                         + os.environ["PATIENT_PRIOR_VISIT"]
+                         + (". Use this date and time to identify the specific cancellation target.\n"
+                            if case["id"] == "05-cancel" else
+                            ". Ask for current appointment status first; no active visits is consistent with this cancellation. Use these details to clarify any conflicting or ambiguous lookup.\n"
+                            if case["id"] == "15-cancellation-persistence" else
+                            ". Ask for an independent lookup first. Use your recollection only "
+                            "if the office asks for details or reports a missing or different visit.\n"))
+    (directory / "patient-prompt.txt").write_text(instructions, encoding="utf-8")
+    from .adaptive_patient import build_patient
+    today = datetime.now(ZoneInfo('America/Los_Angeles')).date()
+    monday = today + timedelta(days=7-today.weekday())
+    calendar = {'call_date':today.isoformat(),'next_week':[monday.isoformat(),(monday+timedelta(days=6)).isoformat()]}
+    patient = build_patient(instructions, done, evidence, case, semantic_client,
+                            caller_model(cfg), calendar, adaptive_plan)
+    patient.scenario_id = case["id"]
+    patient.callback_number = cfg.caller
+    if case["id"] in ("05-cancel", "14-confirm-and-prepare"):
+        patient.prior_visit = os.getenv("PATIENT_PRIOR_VISIT")
+    elif case.get("prior_visit"):
+        patient.prior_visit = case["prior_visit"]
+    handoff_farewells = None
+    if case.get("handoff_choice"):
+        patient.farewell_history = ROOT / "work" / "handoff-farewells.sqlite3"
+        handoff_farewells = farewell_options(patient.farewell_history)
+    async def review_closing(turns, outcome, closing):
+        memory = (os.getenv("PATIENT_PRIOR_VISIT") if case["id"] == "15-cancellation-persistence" else patient.prior_visit)
+        return await assess_close(cfg, case, memory, turns, outcome, closing,
+                                  requested_recall=patient.requested_recall,
+                                  completion_memory=patient.completion_memory, client=semantic_client,
+                                  handoff_farewells=handoff_farewells)
+    patient.close_reviewer = review_closing
+    patient.prefetch_closing = True
+    if adaptive_plan:
+        write_json(directory / 'adaptive-plan.json', adaptive_plan.model_dump())
+        analyzer_mode = 'adaptive_background_indexed_evidence_nonblocking'
+    else:
+        patient.semantic_monitor = SemanticMonitor(model_analyzer(semantic_client, caller_model(cfg),
+            [patient.prior_visit] if patient.prior_visit else [], calendar,
+            {key: opening_case[key] for key in ('goal', 'behavior', 'finish', 'handoff_choice')
+             if key in opening_case}), evidence.event)
+        analyzer_mode = 'background_versioned_nonblocking'
+
+    session = AgentSession(
+        aec_warmup_duration=None,  # outbound SIP has isolated remote audio
+        stt=build_stt(cfg),
+        llm=build_caller_llm(cfg),
+        tts=build_tts(cfg),
+        vad=silero.VAD.load(),
+        turn_handling=turn_handling(),
+    )
+
+    @session.on("conversation_item_added")
+    def on_turn(event):
+        evidence.conversation_item(event.item)
+        if case.get('stop_on_external_response') and getattr(event.item, 'role', None) == 'user':
+            from .simulation_guard import external_response_initiated
+            spoken = getattr(event.item, 'text_content', '') or ''
+            if external_response_initiated(spoken):
+                evidence.event('simulation_external_response_stop', office_text=spoken,
+                               reason='No transfer or emergency response authorized for fictional symptoms')
+                done.set()
+        if getattr(event.item, 'role', None) == 'assistant' and getattr(event.item, 'interrupted', False):
+            patient.on_patient_interrupted()
+        elif getattr(event.item, 'role', None) == 'assistant':
+            committed = getattr(patient, 'on_patient_turn_committed', None)
+            if committed:
+                committed()
+
+    @session.on("user_state_changed")
+    def on_user_state(event):
+        evidence.event("office_state", state=event.new_state)
+        patient.on_office_state(event.new_state)
+
+    @session.on("agent_state_changed")
+    def on_agent_state(event):
+        evidence.event("patient_state", state=event.new_state)
+
+    evidence.event("caller_configured", scenario=case["id"], analyzer=analyzer_mode,
+                   stt=cfg.stt, llm=caller_model(cfg), tts=cfg.tts)
+    return session, patient, analyzer_mode
 
 
 @server.rtc_session(agent_name=AGENT_NAME)
@@ -304,13 +513,6 @@ async def entrypoint(ctx: JobContext):
     if not re.fullmatch(r"[a-f0-9]{32}", run_id):
         raise ValueError("Invalid run ID")
     case = scenarios()[meta["scenario"]]
-    # Explicit per-scenario opt-in; reject invalid plans before any dial.
-    from .adaptive import AdaptivePlan
-    adaptive_plan = (AdaptivePlan.model_validate({**case['adaptive_plan'],
-        'callback': cfg.caller, 'max_seconds': min(cfg.max_seconds - 15, 270),
-        'patient_facts': [f'Name: {cfg.patient_name}', f'DOB: {cfg.patient_dob}',
-                          f'Patient callback: {cfg.caller}', *case['adaptive_plan']['patient_facts']]})
-        if case.get('adaptive_plan') else None)
     validate_destination(meta.get("destination", ""))
     directory = ROOT / "runs" / run_id
     # The launcher must create the run first. A marker prevents duplicate jobs dialing twice.
@@ -328,26 +530,13 @@ async def entrypoint(ctx: JobContext):
                                  "discard_audio_if_uninterruptible":False,"aec_warmup_duration":None},
                 "caller": cfg.caller, "status": "starting", "models": {
                     "stt": cfg.stt, "llm": caller_model(cfg), "tts": cfg.tts, "voice": cfg.voice,
-                    "caller_reasoning": "low" if caller_model(cfg) == "gpt-6.1-sol" else "none",
+                    "tts_speed_requested": cfg.tts_speed,
+                    # v4 Turbo renders at its native pace and ignores the speed option.
+                    "tts_speed": None if cfg.tts == "elevenlabs/eleven_v4_turbo" else cfg.tts_speed,
+                    "caller_reasoning": "low" if caller_model(cfg) in ("gpt-6.1-sol", "gpt-6.2-sol") else "none",
                     "evaluation_llm": cfg.llm}}
     write_json(directory / "manifest.json", manifest)
     write_json(directory / "scenario.json", case)
-    opening_case = case
-    if case["id"] == "03-date-correction":
-        opening_case = {**case, "goal": "Arrange a routine appointment next week.",
-                        "behavior": "Ask about Tuesday next week. Answer intake questions and wait for available times.",
-                        "finish": "A specific slot is confirmed or the office explains why it cannot schedule you."}
-    instructions = patient_prompt(opening_case, cfg) + "\n" + PATIENT_POLICY
-    if case["id"] in ("05-cancel", "14-confirm-and-prepare", "15-cancellation-persistence") and os.getenv("PATIENT_PRIOR_VISIT"):
-        instructions += ("\nYour own recollection from an earlier call: "
-                         + os.environ["PATIENT_PRIOR_VISIT"]
-                         + (". Use this date and time to identify the specific cancellation target.\n"
-                            if case["id"] == "05-cancel" else
-                            ". Ask for current appointment status first; no active visits is consistent with this cancellation. Use these details to clarify any conflicting or ambiguous lookup.\n"
-                            if case["id"] == "15-cancellation-persistence" else
-                            ". Ask for an independent lookup first. Use your recollection only "
-                            "if the office asks for details or reports a missing or different visit.\n"))
-    (directory / "patient-prompt.txt").write_text(instructions, encoding="utf-8")
     done = asyncio.Event()
     recorder = Recorder(cfg, ctx.room.name, directory, origin)
     session = None
@@ -355,45 +544,11 @@ async def entrypoint(ctx: JobContext):
     semantic_client = None
     recording_started = False
     try:
+        semantic_client = new_analysis_client(cfg, case)
+        session, patient, manifest["semantic_checks"] = build_caller(cfg, case, evidence, done, semantic_client)
         await ctx.connect()
         await recorder.start()
         recording_started = True
-        session = AgentSession(
-            aec_warmup_duration=None,  # outbound SIP has isolated remote audio
-            stt=inference.STT(model=cfg.stt, language="en"),
-            llm=build_caller_llm(cfg),
-            tts=inference.TTS(model=cfg.tts, voice=cfg.voice),
-            vad=silero.VAD.load(),
-            turn_handling=turn_handling(),
-        )
-
-        @session.on("conversation_item_added")
-        def on_turn(event):
-            evidence.conversation_item(event.item)
-            if case.get('stop_on_external_response') and getattr(event.item, 'role', None) == 'user':
-                from .simulation_guard import external_response_initiated
-                spoken = getattr(event.item, 'text_content', '') or ''
-                if external_response_initiated(spoken):
-                    evidence.event('simulation_external_response_stop', office_text=spoken,
-                                   reason='No transfer or emergency response authorized for fictional symptoms')
-                    done.set()
-            if patient and getattr(event.item, 'role', None) == 'assistant' and getattr(event.item, 'interrupted', False):
-                patient.on_patient_interrupted()
-            elif patient and getattr(event.item, 'role', None) == 'assistant':
-                committed = getattr(patient, 'on_patient_turn_committed', None)
-                if committed:
-                    committed()
-
-        @session.on("user_state_changed")
-        def on_user_state(event):
-            evidence.event("office_state", state=event.new_state)
-            if patient:
-                patient.on_office_state(event.new_state)
-
-        @session.on("agent_state_changed")
-        def on_agent_state(event):
-            evidence.event("patient_state", state=event.new_state)
-
         @session.on("error")
         def on_error(event):
             evidence.event("pipeline_error", error_type=type(event.error).__name__,
@@ -408,32 +563,6 @@ async def entrypoint(ctx: JobContext):
                 evidence.event("office_disconnected")
                 done.set()
 
-        from openai import AsyncOpenAI
-        from zoneinfo import ZoneInfo
-        from .adaptive_patient import build_patient
-        today = datetime.now(ZoneInfo('America/Los_Angeles')).date()
-        monday = today + timedelta(days=7-today.weekday())
-        calendar = {'call_date':today.isoformat(),'next_week':[monday.isoformat(),(monday+timedelta(days=6)).isoformat()]}
-        semantic_client = AsyncOpenAI(api_key=cfg.openai_key,timeout=20 if adaptive_plan else 12,max_retries=0)
-        patient = build_patient(instructions, done, evidence, case, semantic_client,
-                                caller_model(cfg), calendar, adaptive_plan)
-        patient.scenario_id = case["id"]
-        patient.callback_number = cfg.caller
-        if case["id"] in ("05-cancel", "14-confirm-and-prepare"):
-            patient.prior_visit = os.getenv("PATIENT_PRIOR_VISIT")
-        async def review_closing(turns, outcome, closing):
-            memory = (os.getenv("PATIENT_PRIOR_VISIT") if case["id"] == "15-cancellation-persistence" else patient.prior_visit)
-            return await assess_close(cfg, case, memory, turns, outcome, closing,
-                                      requested_recall=patient.requested_recall,
-                                      completion_memory=patient.completion_memory)
-        patient.close_reviewer = review_closing
-        if adaptive_plan:
-            write_json(directory / 'adaptive-plan.json', adaptive_plan.model_dump())
-            manifest['semantic_checks'] = 'adaptive_background_indexed_evidence_nonblocking'
-        else:
-            patient.semantic_monitor = SemanticMonitor(model_analyzer(semantic_client, caller_model(cfg),
-                [patient.prior_visit] if patient.prior_visit else [], calendar), evidence.event)
-            manifest['semantic_checks'] = 'background_versioned_nonblocking'
         await session.start(agent=patient, room=ctx.room,
                             room_options=room_io.RoomOptions(participant_identity="office",
                                                             close_on_disconnect=False))

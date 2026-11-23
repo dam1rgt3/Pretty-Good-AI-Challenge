@@ -69,7 +69,10 @@ def test_scenarios_have_consistent_role():
         prompt = patient_prompt(case, config())
         assert "PATIENT role" in prompt
         assert case["goal"] in prompt
-        assert config().caller in prompt
+        if case.get("verify_contact_readback"):
+            assert config().caller not in prompt
+        else:
+            assert config().caller in prompt
 
 
 def test_next_week_calendar_context_crosses_week_boundary():

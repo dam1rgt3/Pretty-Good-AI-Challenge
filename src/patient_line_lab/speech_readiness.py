@@ -1,5 +1,6 @@
 """Bounded provider checks before dispatch. No room or telephone operations."""
 import asyncio
+from contextlib import AsyncExitStack
 from datetime import datetime, timezone
 import hashlib
 from pathlib import Path
@@ -9,9 +10,11 @@ import wave
 
 import aiohttp
 from livekit import rtc
-from livekit.agents import APIConnectOptions, inference, stt
+from livekit.agents import APIConnectOptions, stt
+from livekit.plugins import silero
 
 from .audio_startup import warm_audio_resamplers
+from .speech import build_stt, build_tts
 
 
 FIXTURE = Path(__file__).parent / 'assets' / 'readiness-greeting.wav'
@@ -40,11 +43,19 @@ async def check_stt(cfg, http_session):
             raise ValueError('Readiness fixture must be mono PCM16')
         rate = source.getframerate()
         pcm = source.readframes(source.getnframes())
-    engine = inference.STT(model=cfg.stt, language='en', http_session=http_session)
+    engine = build_stt(cfg, http_session=http_session)
     finals = []
-    try:
+    async with AsyncExitStack() as resources:
+        resources.push_async_callback(engine.aclose)
+        stream_engine = engine
+        # AgentSession uses this same adapter for utterance-based recognition.
+        if not engine.capabilities.streaming:
+            stream_engine = stt.StreamAdapter(stt=engine, vad=silero.VAD.load())
+            resources.push_async_callback(stream_engine.aclose)
+            # The file ends right after speech; a phone stream keeps delivering silence.
+            pcm += bytes(rate * 2)
         async with asyncio.timeout(18):
-            async with engine.stream(conn_options=APIConnectOptions(max_retry=0, timeout=8)) as stream:
+            async with stream_engine.stream(conn_options=APIConnectOptions(max_retry=0, timeout=8)) as stream:
                 async def feed():
                     size = rate // 50
                     for offset in range(0, len(pcm), size * 2):
@@ -60,20 +71,20 @@ async def check_stt(cfg, http_session):
                 finally:
                     feeder.cancel()
                     await asyncio.gather(feeder, return_exceptions=True)
-    finally:
-        await engine.aclose()
     return {'ok': matches_greeting(' '.join(finals)), 'model': cfg.stt,
             'final_transcripts': finals,
             'fixture_sha256': hashlib.sha256(FIXTURE.read_bytes()).hexdigest()}
 
 
 async def check_tts(cfg, http_session):
-    engine = inference.TTS(model=cfg.tts, voice=cfg.voice, http_session=http_session)
+    engine = build_tts(cfg, http_session=http_session)
     samples, audible = 0, False
     try:
         async with asyncio.timeout(18):
-            async with engine.synthesize('Speech readiness check.',
-                    conn_options=APIConnectOptions(max_retry=0, timeout=8)) as stream:
+            # AgentSession streams caller text into these providers during a call.
+            async with engine.stream(conn_options=APIConnectOptions(max_retry=0, timeout=8)) as stream:
+                stream.push_text('Speech readiness check.')
+                stream.end_input()
                 async for event in stream:
                     samples += event.frame.samples_per_channel
                     audible |= any(abs(sample) > 100 for sample in event.frame.data)

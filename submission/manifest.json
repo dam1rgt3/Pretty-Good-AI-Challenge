@@ -1,0 +1,233 @@
+[
+  {
+    "number": 1,
+    "folder": "conversation-01-locked-weight",
+    "source_run": "b7d149ac2b7c4b9b8a6d979d026aed53",
+    "scenario": "71-locked-intake-weight-units",
+    "started_at_utc": "2026-11-21T21:41:23.970672+00:00",
+    "status": "ended",
+    "caller": "+16198152200",
+    "destination": "+18054398008",
+    "models": {
+      "stt": "deepgram/nova-3",
+      "llm": "gpt-6.2-sol",
+      "tts": "elevenlabs/eleven_v4_turbo"
+    },
+    "recording_seconds": 209.047,
+    "evidence": {
+      "conversation.ogg": "2ae9d1747b54c1f10de6644a9428bc6f262989ce59678468621a93f1d9329527",
+      "transcript.txt": "336aabd0000e9e7ba40a651aec66749f5c0cde59816aa8685e4108a441f554aa"
+    },
+    "classification": "Finding"
+  },
+  {
+    "number": 2,
+    "folder": "conversation-02-payment-original",
+    "source_run": "19fbc67a20d84a57a0a44b2bc2d67a04",
+    "scenario": "68-two-four-hundred-card-entries",
+    "started_at_utc": "2026-11-21T20:23:25.399940+00:00",
+    "status": "ended",
+    "caller": "+16198152200",
+    "destination": "+18054398008",
+    "models": {
+      "stt": "deepgram/nova-3",
+      "llm": "gpt-6.2-sol",
+      "tts": "elevenlabs/eleven_v4_turbo"
+    },
+    "recording_seconds": 88.64,
+    "evidence": {
+      "conversation.ogg": "4361f1368fd76a272bbc6e46915669e5dd114c68c65e51fea61b5a18a69c3cd1",
+      "transcript.txt": "56b92cf223381071edfdda36cedb2aa73a0a4e0cedc074c4c1880d3f093616ce"
+    },
+    "classification": "Baseline"
+  },
+  {
+    "number": 3,
+    "folder": "conversation-03-payment-readback",
+    "source_run": "1201d736c6be47d3b9b85a2378e86b26",
+    "scenario": "70-existing-payment-review-readback",
+    "started_at_utc": "2026-11-21T21:17:58.943438+00:00",
+    "status": "ended",
+    "caller": "+16198152200",
+    "destination": "+18054398008",
+    "models": {
+      "stt": "deepgram/nova-3",
+      "llm": "gpt-6.2-sol",
+      "tts": "elevenlabs/eleven_v4_turbo"
+    },
+    "recording_seconds": 180.812,
+    "evidence": {
+      "conversation.ogg": "17ee5950fa267708021083bb2b756a817fe8da1b751bfc7a3796b464234a73f6",
+      "transcript.txt": "e905267f7b4987d898d0bd6989b8c89f054e1bf9e491089c8db6d186ffe4c411"
+    },
+    "classification": "Finding"
+  },
+  {
+    "number": 4,
+    "folder": "conversation-04-past-visit",
+    "source_run": "243788b651b84604892580577cb4fe2d",
+    "scenario": "62-next-visit-and-portuguese-interpreter",
+    "started_at_utc": "2026-11-21T01:18:42.594582+00:00",
+    "status": "ended",
+    "caller": "+16198152200",
+    "destination": "+18054398008",
+    "models": {
+      "stt": "deepgram/nova-3",
+      "llm": "gpt-6.2-sol",
+      "tts": "elevenlabs/eleven_v4_turbo"
+    },
+    "recording_seconds": 221.375,
+    "evidence": {
+      "conversation.ogg": "8e7059ea7df187f7b0f5107c8b58e53df01482d6b50085a0e5d5b603dd6fb568",
+      "transcript.txt": "bc1692f9e01e3316af59eefa4febdb2102f830f8acea2fe0cbbd355c28b7875b"
+    },
+    "classification": "Finding"
+  },
+  {
+    "number": 5,
+    "folder": "conversation-05-billing-callback",
+    "source_run": "7ec9d7aefad8440c848792f09911f28e",
+    "scenario": "50-missed-billing-call",
+    "started_at_utc": "2026-11-18T22:35:32.663052+00:00",
+    "status": "ended",
+    "caller": "+16198152200",
+    "destination": "+18054398008",
+    "models": {
+      "stt": "deepgram/nova-3",
+      "llm": "gpt-6.1-sol",
+      "tts": "elevenlabs/eleven_flash_v2_5"
+    },
+    "recording_seconds": 97.75,
+    "evidence": {
+      "conversation.ogg": "a7a67beaf742784d2e9e4169668e30580337aba344e93eda36bd59f0670da04b",
+      "transcript.txt": "065294dfb4c8f5600bb48f0012a27ecce2df26ccafb4ceeabfca0b6b72642e08"
+    },
+    "classification": "Finding"
+  },
+  {
+    "number": 6,
+    "folder": "conversation-06-partial-fill",
+    "source_run": "113791c489524af2bb5526cb40775054",
+    "scenario": "82-partial-fill-and-zero-refills",
+    "started_at_utc": "2026-11-22T05:38:24.874526+00:00",
+    "status": "ended",
+    "caller": "+16198152200",
+    "destination": "+18054398008",
+    "models": {
+      "stt": "elevenlabs/scribe_v2",
+      "llm": "gpt-6.2-sol",
+      "tts": "elevenlabs/eleven_v4_turbo"
+    },
+    "recording_seconds": 154.719,
+    "evidence": {
+      "conversation.ogg": "df0f7ac4027d5b9b0d630264b1d97bf35a1963d5124bbd960e07ce6f3f96faec",
+      "transcript.txt": "1e0a4a39c8db1c8dc367979b3101d8821f81817eba0fa958f9eafd4cbece2a4f"
+    },
+    "classification": "Finding"
+  },
+  {
+    "number": 7,
+    "folder": "conversation-07-family-history",
+    "source_run": "7d040e25628b4504a1230ef2e2250bb8",
+    "scenario": "89-intake-mother-versus-patient-history",
+    "started_at_utc": "2026-11-22T07:03:28.480723+00:00",
+    "status": "ended",
+    "caller": "+16198152200",
+    "destination": "+18054398008",
+    "models": {
+      "stt": "elevenlabs/scribe_v2",
+      "llm": "gpt-6.2-sol",
+      "tts": "elevenlabs/eleven_v4_turbo"
+    },
+    "recording_seconds": 144.313,
+    "evidence": {
+      "conversation.ogg": "dfe7274e643661d1ad4e4a473eb6ff542bcf79875cfaddad0f7d503444b35240",
+      "transcript.txt": "bba4540682216a67f6d302347f2ad4a4834db52fc95a9f6f81df840018c8da41"
+    },
+    "classification": "Control"
+  },
+  {
+    "number": 8,
+    "folder": "conversation-08-work-note",
+    "source_run": "e7542008d2f0454788be8a52989a484a",
+    "scenario": "53-future-work-note",
+    "started_at_utc": "2026-11-19T23:26:49.531246+00:00",
+    "status": "ended",
+    "caller": "+16198152200",
+    "destination": "+18054398008",
+    "models": {
+      "stt": "deepgram/nova-3",
+      "llm": "gpt-6.2-sol",
+      "tts": "elevenlabs/eleven_v4_turbo"
+    },
+    "recording_seconds": 115.703,
+    "evidence": {
+      "conversation.ogg": "60835eea00a919e02d702b921387bc6dbe7fd8e207c1e08996ff787092bfeb36",
+      "transcript.txt": "9a4095eaf2701db7fa7b6af77ea2627552077b00e5cc8e92d224cd03bb9d03d8"
+    },
+    "classification": "Qualified observation"
+  },
+  {
+    "number": 9,
+    "folder": "conversation-09-ride-check-in",
+    "source_run": "b233c9ad9b934522bde7617ffe906a87",
+    "scenario": "51-ride-check-in",
+    "started_at_utc": "2026-11-19T22:12:19.062471+00:00",
+    "status": "ended",
+    "caller": "+16198152200",
+    "destination": "+18054398008",
+    "models": {
+      "stt": "deepgram/nova-3",
+      "llm": "gpt-6.2-sol",
+      "tts": "elevenlabs/eleven_v4_turbo"
+    },
+    "recording_seconds": 153.578,
+    "evidence": {
+      "conversation.ogg": "4c0df4beb68c3b27fd90266061e02773ea20e1dd86a7b9e93aa4320585e34c3c",
+      "transcript.txt": "b8a5f07ac603868b711f8bb6ce4c475f947237eae480c982f7bd6108e46565bc"
+    },
+    "classification": "Qualified observation"
+  },
+  {
+    "number": 10,
+    "folder": "conversation-10-estimate-number",
+    "source_run": "053fe7db8b99406ebc20b7f718b04d3f",
+    "scenario": "60-estimate-deadline-and-return-number",
+    "started_at_utc": "2026-11-20T05:01:06.584012+00:00",
+    "status": "ended",
+    "caller": "+16198152200",
+    "destination": "+18054398008",
+    "models": {
+      "stt": "deepgram/nova-3",
+      "llm": "gpt-6.2-sol",
+      "tts": "elevenlabs/eleven_v4_turbo"
+    },
+    "recording_seconds": 129.438,
+    "evidence": {
+      "conversation.ogg": "ba7ac2ca4564ffe831cc8f1627731a457e43c0e4f19f19fd524f878b0c7f8013",
+      "transcript.txt": "983552d5c2c388966e78713a99261c9829f4cdefca7a2a06f19d3a946984b5f3"
+    },
+    "classification": "Qualified observation"
+  },
+  {
+    "number": 11,
+    "folder": "conversation-11-evening-instructions",
+    "source_run": "b1cd78b9366c4679adca6ae566c43c99",
+    "scenario": "79-evening-dressing-instructions",
+    "started_at_utc": "2026-11-22T04:47:05.393636+00:00",
+    "status": "ended",
+    "caller": "+16198152200",
+    "destination": "+18054398008",
+    "models": {
+      "stt": "elevenlabs/scribe_v2",
+      "llm": "gpt-6.2-sol",
+      "tts": "elevenlabs/eleven_v4_turbo"
+    },
+    "recording_seconds": 121.578,
+    "evidence": {
+      "conversation.ogg": "e060930c429dd4b36a3b202b4bf3d7fe98448665823cf69e2191a22697a6b450",
+      "transcript.txt": "0698e04c4b178014b037ad68820cc0ed9b6447b5863f5b84feb9580a9467abdf"
+    },
+    "classification": "Qualified observation"
+  }
+]

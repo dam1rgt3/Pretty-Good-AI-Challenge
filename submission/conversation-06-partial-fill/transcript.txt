@@ -1,0 +1,21 @@
+Timestamps are conversation-event receipt times relative to recording start.
+They are approximate, NOT word-aligned. Verify quotations against audio.
+
+[00:12.406] office: This call may be recorded for quality and training purposes.
+[00:12.516] office: Para español, oprima el dos
+[00:18.594] office: Thanks for calling To The Point Orthopedics, part of Pretty Good AI. How may I help you today?
+[00:30.719] patient: Hi, this is Damir Gafiyatulin. The pharmacy gave me ten tablets and the label says zero refills, so I’m trying to figure out who to call before I make another trip.
+[00:34.859] office: Can you please provide your date of birth?
+[00:38.703] patient: March 14, 1988.
+[00:52.922] office: I don't see any medications on your chart that I can refill If you'd like, I can connect you to our patient support team for more help
+[00:53.203] office: Would you like to speak with someone?
+[01:05.063] patient: No transfer, thanks. The slip says, “30 prescribed, 10 dispensed, partial fill.” Does “zero refills” mean I need a new prescription?
+[01:23.828] office: Zero refills on your label means the pharmacy cannot give you more without a new prescription from your provider If you need more medication, you'll need to contact your provider for a new prescription. If you want I can let our clinic team know to follow up with you
+[01:23.953] office: Would you like me to do that?
+[01:32.109] patient: No, thanks. How can you tell the original prescription is closed if the slip says it was a partial fill?
+[01:56.016] office: I can't see the full details of your prescription or its status
+[01:57.688] patient [interrupted]: What
+[01:57.719] office: just what's recorded in your chart. If the pharmacy gave you a partial fill, sometimes the rest can be picked up later. But if your label says zero refills, you'll need to check with your pharmacy or provider for the next steps. They can confirm if more tablets are available or if a new prescription is needed
+[02:06.063] patient: I could stop on my way to work. What should I ask the pharmacist to check on the original partial fill before I head over?
+[02:20.625] office: Ask the pharmacist if there are any tablets left to pick up from your original prescription or if you need a new prescription from your provider. That way you'll know if you can get more or if you need to contact your doctor first.
+[02:32.422] patient: Got it. I’ll call the pharmacy before I stop by, and I’ll contact my doctor if they say I need a new prescription. Thanks, goodbye.

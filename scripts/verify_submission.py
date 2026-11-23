@@ -1,59 +1,77 @@
-"""Offline submission integrity check. No provider, Git or telephone requests."""
+"""Verify the curated recordings, transcripts, model manifest and reviewer links locally."""
 import hashlib
 import json
 from pathlib import Path
 import re
+from urllib.parse import unquote
+
 import av
 import numpy as np
 
+
 ROOT = Path(__file__).resolve().parents[1]
+EVIDENCE = ROOT / "submission"
+
+
+def verify_audio(path, expected_seconds):
+    peaks = np.zeros(2)
+    duration = 0.0
+    with av.open(str(path)) as container:
+        stream = container.streams.audio[0]
+        for frame in container.decode(stream):
+            if len(frame.layout.channels) != 2:
+                raise ValueError(f"Expected stereo audio: {path.name}")
+            values = frame.to_ndarray().astype(np.float64)
+            channels = values if frame.format.is_planar else values.reshape(-1, 2).T
+            peaks = np.maximum(peaks, np.abs(channels).max(axis=1))
+            duration += frame.samples / frame.sample_rate
+    if min(peaks) <= 0 or abs(duration - expected_seconds) > 0.3:
+        raise ValueError(f"Silent channel or unexpected duration: {path}")
+    return duration
+
 
 def main():
-    evidence = ROOT / 'submission/final-20'
-    hashes = json.loads((evidence / 'SHA256.json').read_text(encoding='utf-8'))
-    for name, expected in hashes.items():
-        assert hashlib.sha256((evidence / name).read_bytes()).hexdigest() == expected, name
-    manifest = json.loads((evidence / 'manifest.json').read_text(encoding='utf-8'))
-    assert len(manifest) == len({x['run_id'] for x in manifest}) == 20
-    assert [x['number'] for x in manifest] == list(range(1, 21))
-    seen = set()
-    duration = 0
-    for item in manifest:
-        source = item['source_manifest']
-        assert source['status'] == 'ended'
-        assert source['caller'] == '+16198152200' and source['destination'] == '+18054398008'
-        for key, path in item['files'].items():
-            actual = hashlib.sha256((evidence / path).read_bytes()).hexdigest()
-            assert actual == item['sha256'][key]
-            if key == 'recording':
-                assert actual not in seen, 'Duplicate recording'
-                seen.add(actual)
-        peaks = None
-        samples = 0
-        with av.open(str(evidence / item['files']['recording'])) as container:
-            stream = container.streams.audio[0]
-            assert len(stream.codec_context.layout.channels) == 2
-            for frame in container.decode(stream):
-                samples += frame.samples
-                current = np.max(np.abs(frame.to_ndarray().astype(np.float64)), axis=1)
-                peaks = current if peaks is None else np.maximum(peaks, current)
-            duration += samples / stream.codec_context.sample_rate
-        assert peaks is not None and len(peaks) == 2 and all(peaks > 0)
-        assert len(item['speaker_turns']) >= 2 and all(n > 0 for n in item['speaker_turns'].values())
-        assert len(list((evidence / item['files']['recording']).parent.iterdir())) == 3
-    missing = []
-    for md in ROOT.rglob('*.md'):
-        if any(part.startswith('.') for part in md.relative_to(ROOT).parts[:-1]):
-            continue
-        for target in re.findall(r'\]\(([^)]+)\)', md.read_text(encoding='utf-8')):
-            if target.startswith(('https://', 'http://', '#')):
-                continue
-            if not (md.parent / target.split('#')[0]).exists():
-                missing.append(f'{md.relative_to(ROOT)}: {target}')
-    assert not missing, missing
-    print(json.dumps({'status': 'passed', 'unique_calls': 20, 'conversation_files': 60,
-                      'evidence_hashes': len(hashes), 'duration_seconds': round(duration, 3),
-                      'broken_local_links': 0}, indent=2))
+    records = json.loads((EVIDENCE / "manifest.json").read_text(encoding="utf-8"))
+    if len(records) < 10 or len({r["source_run"] for r in records}) != len(records):
+        raise ValueError("The package needs ten or more distinct original conversations.")
+    if [r["number"] for r in records] != list(range(1, len(records) + 1)):
+        raise ValueError("Conversation numbering is inconsistent.")
+    audio_hashes = set()
+    total = 0.0
+    for record in records:
+        folder = EVIDENCE / record["folder"]
+        if {p.name for p in folder.iterdir()} != {"conversation.ogg", "transcript.txt", "comments.md"}:
+            raise ValueError(f"Incomplete conversation folder: {folder}")
+        if (record["status"], record["caller"], record["destination"]) != (
+            "ended", "+16198152200", "+18054398008"
+        ):
+            raise ValueError(f"Unexpected call metadata: {folder}")
+        for filename in ("conversation.ogg", "transcript.txt"):
+            actual = hashlib.sha256((folder / filename).read_bytes()).hexdigest()
+            if actual != record["evidence"][filename]:
+                raise ValueError(f"Hash mismatch: {folder / filename}")
+        digest = record["evidence"]["conversation.ogg"]
+        if digest in audio_hashes:
+            raise ValueError(f"Duplicate recording: {folder}")
+        audio_hashes.add(digest)
+        transcript = (folder / "transcript.txt").read_text(encoding="utf-8-sig")
+        for speaker in ("office", "patient"):
+            if not re.search(r"^\[\d+:\d+\.\d+\]\s+" + speaker + r":\s+\S", transcript, re.M):
+                raise ValueError(f"Missing {speaker} turns: {folder}")
+        total += verify_audio(folder / "conversation.ogg", record["recording_seconds"])
 
-if __name__ == '__main__':
+    docs = [ROOT / "README.md", *(ROOT / "docs").rglob("*.md"), *EVIDENCE.rglob("*.md")]
+    local_links = 0
+    for document in docs:
+        for link in re.findall(r"\]\(([^)]+)\)", document.read_text(encoding="utf-8")):
+            if link.startswith(("https://", "http://", "#")):
+                continue
+            relative = unquote(link.split("#", 1)[0])
+            if not (document.parent / relative).exists():
+                raise ValueError(f"Broken link in {document.name}: {link}")
+            local_links += 1
+    print(f"{len(records)} unique calls; {total:.1f} seconds of stereo audio; {local_links} local links verified.")
+
+
+if __name__ == "__main__":
     main()

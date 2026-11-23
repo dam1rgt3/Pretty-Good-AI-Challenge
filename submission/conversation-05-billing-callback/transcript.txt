@@ -1,0 +1,12 @@
+Timestamps are conversation-event receipt times relative to recording start.
+They are approximate, NOT word-aligned. Verify quotations against audio.
+
+[00:18.938] office: This call may be recorded for quality and training purposes. Thanks for calling Pivot Point Orthopaedics. Part of Pretty Good AI. How may I help you today?
+[00:23.688] patient: If I miss a call from billing, what number should I call back?
+[00:39.985] office: You can call the main clinic number to reach billing or any department. The clinic's main line is six one nine eight one five q two zero zero Let them know you're returning a call from billing, and they'll direct you.
+[00:47.907] patient: Could you repeat that number? It sounded like it might be my own number, six one nine, eight one five, two two zero zero.
+[00:58.563] office: Yes. That's correct. The main clinic number is six one nine eight one five two two zero zero
+[01:04.969] patient: That’s my phone number—it reaches me. Could you check the correct number for reaching billing?
+[01:11.813] office: Let me check the clinic's contact information for you. One moment.
+[01:26.735] office: I don't have a separate billing number listed. The main clinic number is typically used for all departments, including billing. If you'd like, I can help you with a billing question or connect you to the clinic support team. Would you like to continue?
+[01:35.610] patient: No, I don’t need a transfer. Thanks for your help. Goodbye.

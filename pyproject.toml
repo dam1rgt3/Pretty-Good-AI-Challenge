@@ -17,6 +17,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8,<10"]
+elevenlabs = ["livekit-plugins-elevenlabs==1.8.11"]
 
 [project.scripts]
 patient-lab = "patient_line_lab.cli:main"

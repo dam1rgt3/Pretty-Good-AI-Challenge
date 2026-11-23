@@ -1,10 +1,56 @@
 import asyncio
+from pathlib import Path
 from types import SimpleNamespace
 import pytest
 from livekit import api
 
 from patient_line_lab.cli import dispatch_call
 from patient_line_lab.evidence import write_json
+
+
+def test_manifest_lock_after_answer_does_not_end_call_or_redispatch(monkeypatch, tmp_path):
+    import patient_line_lab.cli as launcher
+    log = []
+    clock = [0]
+    reads = []
+    manifest = tmp_path / "manifest.json"
+    cfg = SimpleNamespace(url="wss://example.test", api_key="test", api_secret="test", max_seconds=240)
+
+    async def ready(*args):
+        log.append("ready")
+
+    async def dispatch(*args):
+        log.append("dispatch")
+
+    async def delete(*args):
+        assert (tmp_path / "finished").exists()
+        log.append("delete")
+
+    async def close():
+        log.append("close")
+
+    async def tick(seconds):
+        clock[0] += 1
+        if clock[0] == 96:
+            (tmp_path / "finished").touch()
+
+    def read_state(self, **kwargs):
+        assert self == manifest
+        reads.append(clock[0])
+        if len(reads) == 1:
+            raise PermissionError("file is being replaced")
+        return '{"status":"connected"}'
+
+    client = SimpleNamespace(agent_dispatch=SimpleNamespace(create_dispatch=dispatch),
+                             room=SimpleNamespace(delete_room=delete), aclose=close)
+    monkeypatch.setattr(launcher, "time", SimpleNamespace(monotonic=lambda: clock[0]))
+    monkeypatch.setattr(launcher, "asyncio", SimpleNamespace(sleep=tick))
+    monkeypatch.setattr(launcher, "require_speech_ready", ready)
+    monkeypatch.setattr(api, "LiveKitAPI", lambda **kwargs: client)
+    monkeypatch.setattr(Path, "read_text", read_state)
+    asyncio.run(dispatch_call(cfg, "66-pt-authorization-visit-count", tmp_path))
+    assert log == ["ready", "dispatch", "delete", "close"]
+    assert reads == [91, 92]
 
 
 def test_worker_exit_is_detected_and_deleted_room_is_safe(monkeypatch, tmp_path):

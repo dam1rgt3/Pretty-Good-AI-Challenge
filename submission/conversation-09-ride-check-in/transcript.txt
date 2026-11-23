@@ -1,0 +1,15 @@
+Timestamps are conversation-event receipt times relative to recording start.
+They are approximate, NOT word-aligned. Verify quotations against audio.
+
+[00:19.250] office: This call may be recorded for quality and training purposes. Thanks for calling Pivot Point Orthopedics. Part of Pretty Good AI. How may I help you today?
+[00:26.484] patient: Hello, this is Damir Gafiyatulin. I’m calling to check afternoon times for a routine visit.
+[00:31.859] office: Please provide your date of birth.
+[00:46.953] patient: March 14, 1988. Before you look, my ride can’t get me there before 3:30 p.m. What’s the earliest that might work? I’m just comparing times, so please don’t book or hold anything.
+[00:57.156] office: Just to confirm, is this visit for a general routine checkup or something else?
+[01:00.968] patient: It’s for a general routine checkup.
+[01:20.203] office: There are no available routine checkup appointments between today and next Thursday. Would you like to look at later dates or are you open to seeing any provider?
+[01:29.968] patient: I’m open to any provider and later dates. What’s the earliest option where I can check in at 3:30 p.m. or later?
+[01:49.296] office: The earliest available routine checkup where you can check-in at three thirty PM or later is Friday, November twentieth at three thirty PM with doctor z Bignew Wukowski. You like to hear about later options or a different provider?
+[02:00.968] patient: Could you double-check Friday, November 20? I heard there were no openings through next Thursday. If Friday is available, what time would I need to be at the front desk?
+[02:22.703] office: Yes. Friday, November twentieth, does have openings. The earliest slot that fits your ride is at three thirty PM with doctors Abignu Lukac You would need to check-in right at three thirty PM for that appointment. Would you like to hear about other late afternoon options or just compare this one?
+[02:31.328] patient: Just this one. That time works for my ride. Thanks for your help. Goodbye.

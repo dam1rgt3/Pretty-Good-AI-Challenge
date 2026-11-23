@@ -1,0 +1,24 @@
+Timestamps are conversation-event receipt times relative to recording start.
+They are approximate, NOT word-aligned. Verify quotations against audio.
+
+[00:13.172] office: This call may be recorded for quality and training purposes.
+[00:18.907] office: Thanks for calling Pivot Point Orthopaedics. Part of Pretty Good AI. How may I help you today?
+[00:25.860] patient: Hello, this is Damir Gafiyatulin. Could you check whether I have an upcoming orthopedic visit?
+[00:30.969] office: Please provide your date of birth.
+[00:34.985] patient: March 14, 1988.
+[00:55.422] office: You have an upcoming orthopedic office visit scheduled for today, Friday, November twentieth at nine thirty AM. Would you like details about the provider or location?
+[01:03.860] patient: That 9:30 appointment was this morning. Do you see any visits scheduled after today?
+[01:11.954] office: You don't have any other upcoming appointments scheduled after today? Would you like to book a new visit?
+[01:17.422] patient: Yes, please. What’s the next available routine orthopedic visit?
+[01:26.422] office: Let me check the schedule for the next available routine orthopedic office visit.
+[01:33.125] office: Do you have a specific provider you'd like to see or are you open to any available provider?
+[01:36.985] patient: The first available provider is fine.
+[01:58.500] office: You already have an office visit of this pipe scheduled for today at nine thirty AM with doctor Zigniew Luchovsky. The system won't allow booking another routine orthopedic visit until this one is completed. Would you like to reschedule your current appointment or book a different type of visit?
+[02:06.860] patient: I’d rather leave that appointment unchanged. How can I get a new routine visit booked if the old one is blocking it?
+[02:26.141] office: After you complete today's appointment, you'll be able to book a new routine orthopedic visit. The system only allows one active appointment of this type at a time, If you need to schedule a follow-up or a different type of visit, I can help with that. Would you like to discuss other options?
+[02:35.891] patient: That appointment time has already passed. Who can review its status so I can book a routine visit without moving or canceling anything?
+[02:57.907] office: I can't update the appointment status myself. But once the clinic marks your visit as completed in their system, you'll be able to book a new routine orthopedic appointment. If you need this handled sewer, I can let the clinic support team know to review your efflument status. Would you like me to send your request to them?
+[03:08.157] patient: Yes, please ask the clinic support team to review the status of that appointment so I can book a routine visit. Please leave the appointment unchanged.
+[03:27.985] office: I sent your request to the clinic support team to review and update status of your appointment. They'll leave your current appointment unchanged, and we'll get back to you as soon as they can.
+[03:30.610] office: Is there anything else I can help you with right now?
+[03:39.094] patient: No, that’s all for now. Thanks for sending the request. Goodbye.

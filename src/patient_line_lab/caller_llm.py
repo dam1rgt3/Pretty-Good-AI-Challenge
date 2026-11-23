@@ -8,7 +8,7 @@ def caller_model(cfg):
 
 def build_caller_llm(cfg):
     model = caller_model(cfg)
-    if model == 'gpt-6.1-sol':
+    if model in ('gpt-6.1-sol', 'gpt-6.2-sol'):
         # Sol function tools require Responses. HTTP streaming is intentional:
         # this is a text model adapter, not a Realtime speech-to-speech session.
         return openai.responses.LLM(model=model, api_key=cfg.openai_key,

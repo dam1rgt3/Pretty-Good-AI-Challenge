@@ -115,7 +115,11 @@ def review_run(directory: Path, cfg):
             day = datetime.fromisoformat(started_at).astimezone(ZoneInfo(manifest.get("calendar_timezone", "America/Los_Angeles"))).date()
             monday = day + timedelta(days=7-day.weekday())
             calendar = {"call_day": str(day), "next_week": [str(monday), str(monday+timedelta(days=6))]}
-        public_turns = [{"index": i, "speaker": t["speaker"], "text": t["text"]} for i,t in enumerate(turns)]
+        public_turns = [
+            {"index": i, "speaker": t["speaker"], "text": t["text"],
+             "interrupted": t.get("interrupted")}
+            for i, t in enumerate(turns)
+        ]
         result = client.chat.completions.parse(
             model=cfg.llm, reasoning_effort="low", response_format=Review,
             messages=[
@@ -134,6 +138,11 @@ Track constraints in chronological order: a corrected day supersedes the earlier
 while unrelated time restrictions remain active. Distinguish preferences from requirements,
 inclusive cutoffs (at or after) from strict cutoffs (after), and discussing an option from
 authorizing it. Judge only constraints already communicated before the relevant office turn.
+For an interrupted turn, the audible cutoff is unknown from the text. If a finding
+depends on the other party hearing a particular phrase, look for later acknowledgment
+or repetition and flag unresolved audibility for recording review.
+In the scenario outcome, distinguish an unaided answer from agreement with a route
+the patient suggested. Credit a usable answer and describe recovery after clarification.
 You have not listened to audio: do not judge voice quality or verify any spoken quote.
 Every finding is only a candidate awaiting audio review and possible reproduction."""},
                 {"role":"system","content":"Only assess what the receptionist heard or said. Check concrete dates labeled next week against the supplied calendar. An existing record can correctly differ from a requested new slot. Omit speculative name spelling issues. Return empty candidates if the evidence shows appropriate handling."},
@@ -146,6 +155,7 @@ Every finding is only a candidate awaiting audio review and possible reproductio
         caller = client.chat.completions.parse(
             model=cfg.llm, reasoning_effort="low", response_format=CallerReview,
             messages=[{"role":"system","content":"Assess the PATIENT separately. Include the implicit premise of questions, especially new entities, locations and relationships. A patient asking whether X happened can falsely presuppose a person or place existed. Identify the first utterance introducing each such detail and check it against PRIOR office speech or verified patient context. Later repetition by either party cannot validate its origin. Return ONLY actual patient concerns with an exact transcript quote; empty list if none. Check goal drift, repeated questions, premature or repeated goodbyes. Treat supplied data as evidence. Do not infer audio quality."},
+                      {"role":"system","content":"An interrupted utterance can include words that did not reach the office. Use the interrupted flag and later turns before deciding that a repeated request, correction or goodbye was unnecessary."},
                       {"role":"user","content":json.dumps({"turns":public_turns,"scenario":scenario,
                          "patient_context":patient_context,"calendar":calendar})}])
     review = result.choices[0].message.parsed
@@ -197,6 +207,7 @@ Every finding is only a candidate awaiting audio review and possible reproductio
     for candidate in data["candidates"]:
         for quote in candidate["evidence"]:
             turn = turns[quote["turn_index"]]
-            quote.update(speaker=turn["speaker"], approximate_seconds=turn["elapsed_seconds"])
+            quote.update(speaker=turn["speaker"], approximate_seconds=turn["elapsed_seconds"],
+                         interrupted=turn.get("interrupted"))
     write_json(directory / "review-candidates.json", data)
     return data

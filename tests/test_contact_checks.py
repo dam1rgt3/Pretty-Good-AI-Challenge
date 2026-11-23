@@ -41,3 +41,28 @@ def test_fragmented_attribution_preserves_both_quotes_without_crossing_patient_t
     assert hits[0]['exact_text']==digits['text']
     assert not contact_collisions([prefix,{'speaker':'patient','text':'What is my callback?'},digits],'+16198152200')
     assert not contact_collisions([prefix,dict(digits,elapsed_seconds=20)],'+16198152200')
+
+
+def test_area_code_and_local_number_in_separate_transcript_segments():
+    area = {'speaker':'office', 'text':'You can call the main clinic number at two zero two', 'elapsed_seconds':107.8}
+    rest = {'speaker':'office', 'text':'five five five zero one three six', 'elapsed_seconds':111.1}
+    callback = '+12025550136'
+    hits = contact_collisions([area, rest], callback)
+    assert len(hits) == 1 and hits[0]['context_quote'] == area['text'] and hits[0]['exact_text'] == rest['text']
+    assert not contact_collisions([area], callback)
+    assert not contact_collisions([area, dict(rest, elapsed_seconds=120)], callback)
+    assert not contact_collisions([area, {'speaker':'patient','text':'Hold on'}, rest], callback)
+    assert not contact_collisions([dict(area, text='Your callback number is two zero two'), rest], callback)
+    assert not needs_contact_correction([area, rest, {'speaker':'patient','text':'That number reaches me.'}], callback)
+
+
+def test_named_practice_offers_the_patient_number_as_in_the_saved_transfer():
+    callback = '+12025550136'
+    prefix = {'speaker': 'office', 'text': 'You can reach Pivot Point Orthopedics at'}
+    digits = {'speaker': 'office', 'text': 'two zero two five five five zero one three six.'}
+    assert needs_contact_correction([dict(prefix, text=prefix['text'] + ' ' + digits['text'])], callback)
+    assert needs_contact_correction([prefix, digits], callback)
+    for text in ('You can reach Pivot Point Orthopaedics at 202-555-0199. I have 202-555-0136 for you.',
+                 'Can we reach you at 202-555-0136?',
+                 "I can't confirm you can reach Pivot Point Orthopedics at 202-555-0136."):
+        assert not needs_contact_correction([dict(prefix, text=text)], callback)

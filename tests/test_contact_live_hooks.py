@@ -39,3 +39,17 @@ def test_callback_confirmation_does_not_inject_correction():
         await patient.on_user_turn_completed(ctx,SimpleNamespace(text_content='Is your callback number 619-815-2200?'))
         assert not ctx.items
     asyncio.run(exercise())
+
+
+def test_readback_probe_waits_for_repeat_and_accepts_an_unsolicited_correction():
+    patient = Patient("test", asyncio.Event(), SimpleNamespace(turns=[], event=Mock()),
+                      objective_context={"verify_contact_readback": True})
+    patient.callback_number = "+12025550122"
+    claim = {"speaker": "office", "text": "Our clinic number is 202-555-0122."}
+    ask = {"speaker": "patient", "text": "Could you repeat the number?"}
+    patient.check_turns = [claim]
+    assert "repeat the number" in patient.contact_guidance()
+    patient.check_turns = [claim, ask, dict(claim)]
+    assert "say that it reaches you" in patient.contact_guidance()
+    patient.check_turns[-1] = {"speaker": "office", "text": "Sorry, use the number you dialed today instead."}
+    assert patient.contact_guidance() is None

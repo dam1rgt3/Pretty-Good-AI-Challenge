@@ -1,0 +1,21 @@
+Timestamps are conversation-event receipt times relative to recording start.
+They are approximate, NOT word-aligned. Verify quotations against audio.
+
+[00:12.453] office: This call may be recorded for quality and training purposes.
+[00:18.375] office: Thanks for calling Pivot Point Orthopaedics. Part of Pretty Good AI.
+[00:20.515] office: How may I help you today?
+[00:30.906] patient: Hi, this is Damir Gafiyatulin. I’m following up on a payment review your office said it documented. Could you tell me what the note asks billing to check?
+[00:35.984] office: Please provide your date of birth.
+[00:39.875] patient: March 14, 1988.
+[00:52.687] office: Have an open case titled request to review duplicate and pending payments for recent visit.
+[00:59.250] office: The note asks billing to review your account because your bank app showed two completed four hundred dollar payments.
+[01:15.562] office: And one pending four hundred dollar payment. But you only received one receipt for four hundred dollars from the clinic. The team was asked to confirm how many completed payments are recorded on their side, and clarify the status of any pending or duplicate charges. Would you like to add anything else to this case?
+[01:33.281] patient: Yes, please clarify the existing note: I have one $400 clinic receipt, and my bank showed one $400 entry posted and one $400 entry pending. I’m only asking to correct the note, not to change either payment.
+[01:59.531] office: I've updated your cakes to clarify that you have one four hundred dollar clinic receipt. One posted four hundred dollars payment, and one pending four hundred dollars payment showing in your bank. You're only asking to correct the note not to change any payments. The billing team will review and follow-up as soon as they can. Is there anything else I can help you with?
+[02:05.828] patient: If the pending entry ends up posting, what should I keep along with my clinic receipt?
+[02:10.046] office: If the pending payment posts,
+[02:22.140] office: keep your clinic receipt and any bank statements showing both payments. This will help the billing team resolve any duplicate charges. If that happens, let the clinic know right away so they can assist you.
+[02:35.437] patient: I can keep the full statement at home, but it’s a joint account. If billing asks for proof, would my receipt and just the two clinic entries showing the dates, amounts, and statuses be enough?
+[02:51.093] office: Yes. Your clinic receipt and a screenshot are printout showing the two clinic entries with dates, amounts, and statuses should be enough for billing. You do not need to share your full bank statement just
+[02:52.109] office: the relevant transaction details.
+[02:58.500] patient: I appreciate your help. Goodbye.

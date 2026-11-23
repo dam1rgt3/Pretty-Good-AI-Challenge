@@ -13,6 +13,7 @@ from .campaign import EvidenceSpan
 from .contact_checks import contact_collisions, needs_contact_correction
 from .extraction import Extraction, PROMPT, validate_extraction
 from .adaptive_monitor import AdaptiveMonitor
+from .followup import ANALYSIS_POLICY, Followup
 
 
 class Objective(BaseModel):
@@ -49,7 +50,7 @@ class AdaptivePlan(BaseModel):
 class ObjectiveState(BaseModel):
     model_config = ConfigDict(extra='forbid')
     id: str
-    status: Literal['open', 'pending', 'answered', 'limitation', 'inactive']
+    status: Literal['open', 'pending', 'pending_external', 'answered', 'limitation', 'inactive']
     asked: list[EvidenceSpan]
     evidence: list[EvidenceSpan]
     trigger_evidence: list[EvidenceSpan]
@@ -69,6 +70,7 @@ class IssueResponse(BaseModel):
 
 
 class AdaptiveInterpretation(BaseModel):
+    followup: Followup | None = None
     model_config = ConfigDict(extra='forbid')
     extraction: Extraction
     objectives: list[ObjectiveState]
@@ -104,7 +106,7 @@ def decide(plan, parsed, turns, context, calendar, elapsed_seconds=0):
             _span(s, turns, 'patient')
         for s in p.evidence + p.trigger_evidence:
             _span(s, turns, 'office')
-        if p.status in ('answered', 'limitation', 'pending') and not p.evidence:
+        if p.status in ('answered', 'limitation', 'pending', 'pending_external') and not p.evidence:
             raise ValueError('Resolution or pending state requires office evidence')
         if p.status == 'inactive' and not spec.trigger:
             raise ValueError('Required objective cannot be inactive')
@@ -172,11 +174,13 @@ def decide(plan, parsed, turns, context, calendar, elapsed_seconds=0):
                       focus=parsed.office_question.model_dump())
     pending = [p for p in progress.values() if p.status == 'pending']
     if pending:
-        return answer('acknowledge_pending', 'Do not claim completion. After one acknowledgment, repeated progress without a result needs a clear in-call completion versus staff-pending status question, not another wait acknowledgment.', pending[0].id)
+        return answer('acknowledge_pending', 'An in-call check is still underway. After one acknowledgment, ask for a clear in-call versus staff-pending status if the office only repeats a progress promise.', pending[0].id)
     exhausted = []
-    for spec in plan.objectives:
+    hint = parsed.followup.grounded(turns, [plan.goal, *plan.patient_facts]) if parsed.followup else None
+    objectives = sorted(plan.objectives, key=lambda spec: spec.id != hint['objective_id']) if hint else plan.objectives
+    for spec in objectives:
         p = progress[spec.id]
-        if p.status in ('answered', 'inactive', 'limitation'):
+        if p.status != 'open':
             continue
         if any(progress[d].status not in ('answered', 'limitation') for d in spec.after):
             continue
@@ -184,7 +188,10 @@ def decide(plan, parsed, turns, context, calendar, elapsed_seconds=0):
         if attempts >= plan.max_attempts_per_objective:
             exhausted.append(spec.id)
             continue
-        return answer('ask_followup' if attempts else 'introduce_objective', spec.purpose, spec.id)
+        return answer('ask_followup' if attempts else 'introduce_objective', spec.purpose, spec.id,
+                      focus=hint if hint and hint['objective_id'] == spec.id else None)
+    if any(p.status == 'pending_external' for p in progress.values()) and not unresolved and not exhausted:
+        return answer('finish_with_limitation', 'Only later staff work or decisions that depend on it remain. Keep that result explicitly pending; the close reviewer still checks the actual handoff.')
     if unresolved or exhausted or any(p.status == 'open' for p in progress.values()):
         return answer('finish_unresolved', 'Remaining issue already clarified or objective exhausted; no forced success')
     if any(p.status == 'limitation' for p in progress.values()):
@@ -200,7 +207,12 @@ answered merely because one request was handled. asked lists exact patient quest
 for THIS objective, at most one span per patient turn. answered requires office
 evidence meeting its success criterion; a useful verification route may suffice.
 limitation is an explicit inability to help, not a completed action. pending is an
-explicit still-running action. Otherwise open. A conditional objective is inactive
+explicit check still underway on this call. pending_external means the office
+explicitly assigns unresolved work to staff for later. Cite the office evidence.
+If the goal itself is to pass along a specific question and the office confirms
+it passed that question along, that goal is answered; the underlying decision
+may still be pending_external. A vague promise does not cover details the office
+has not heard. Otherwise open. A conditional objective is inactive
 until its stated trigger actually occurs; do not invent a correction or a repair.
 For active conditional probes cite exact office trigger evidence. after orders which
 unanswered objective to ask next, not which questions the office may answer together.
@@ -238,7 +250,7 @@ def adaptive_analyzer(client, model, plan, context, calendar, *, compact=True):
     from .compact_analysis import CompactInterpretation, WIRE_PROMPT
     async def analyze(turns):
         result = await client.responses.parse(model=model, reasoning={'effort':'low'}, store=False,
-            input=[{'role':'system','content':ADAPTIVE_PROMPT + (WIRE_PROMPT if compact else '')},
+            input=[{'role':'system','content':ADAPTIVE_PROMPT + '\n' + ANALYSIS_POLICY + (WIRE_PROMPT if compact else '')},
                    {'role':'user','content':json.dumps({'plan':plan.model_dump(),
                     'turns':[{**t,'index':i,'text':'' if t.get('interrupted') else t['text']}
                              for i,t in enumerate(turns)], 'verified_context':context,

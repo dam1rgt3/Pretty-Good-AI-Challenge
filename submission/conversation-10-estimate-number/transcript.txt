@@ -1,0 +1,16 @@
+Timestamps are conversation-event receipt times relative to recording start.
+They are approximate, NOT word-aligned. Verify quotations against audio.
+
+[00:13.360] office: This call may be recorded for quality and training purposes.
+[00:20.891] office: Thanks for calling Pivot Point Orthopaedics. Part of Pretty Good AI. How may I help you today?
+[00:34.266] patient: Hi, this is Damir Gafiyatulin. I’m calling to see when I can expect the written self-pay estimate I already requested. My manager needs it before my visit tomorrow at 9:30 a.m.
+[00:39.344] office: Please provide your date of birth.
+[00:43.594] patient: March 14, 1988.
+[01:14.188] office: Your request for a written self pay estimate is already on file. I've added a note that you need it before your visit tomorrow at nine thirty AM. The clinic support team will get back to you as soon as they can.
+[01:21.922] patient: Can I count on having the written estimate before 9:30 tomorrow, or is the timing still uncertain?
+[01:33.656] office: The clinic team has your request and knows you need the estimate. Before your nine thirty appointment. I can't guarantee the tech timing, but they'll do their best to get it to you as soon as possible.
+[01:40.781] patient: If it hasn’t arrived tomorrow morning, which desk should I call, and what number should I use?
+[01:47.813] office: You can call the main clinic number at six one nine
+[01:51.063] office: eight one five two two zero zero
+[01:56.391] office: Just ask for help with your self pay estimate at the front desk. And they'll direct your call.
+[02:07.219] patient: Got it. If it hasn’t arrived in the morning, I’ll call the front desk. Thanks for your help. Goodbye.

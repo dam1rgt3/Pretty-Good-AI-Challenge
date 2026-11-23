@@ -7,6 +7,7 @@ locally from the cited full turn instead of generated repeatedly in JSON output.
 from pydantic import BaseModel, ConfigDict, Field
 from .campaign import Observation, Condition
 from .extraction import ExtractedFact
+from .followup import Followup
 
 class WireModel(BaseModel):
     model_config=ConfigDict(extra='forbid',populate_by_name=True)
@@ -46,6 +47,7 @@ class WireResponse(WireModel):
     source: int = Field(alias='s')
 
 class CompactInterpretation(WireModel):
+    followup: Followup | None = None
     events: list[WireEvent]
     facts: list[WireFact]
     uncertainties: list[str]
@@ -69,7 +71,8 @@ class CompactInterpretation(WireModel):
             # Preserve order of multiple corrections/actions in the same turn.
             evidence['quote']=e.quote
             events.append({**evidence,'entity':e.entity,'field':e.field,'kind':e.kind,
-                'value':e.value,'relation':e.relation,'supporting_spans':[span(i) for i in e.supporting],
+                'value':e.quote if e.kind == 'question' and not e.value.strip() else e.value,
+                'relation':e.relation,'supporting_spans':[span(i) for i in e.supporting],
                 'channel':e.channel,'target':e.target,'conditions':[c.model_dump() for c in e.conditions],
                 'scope_unresolved':e.unresolved})
         facts=[]
@@ -88,7 +91,8 @@ class CompactInterpretation(WireModel):
                 'evidence':[span(i) for i in o.evidence],'trigger_evidence':[span(i) for i in o.triggers],
                 'reason':'Supported by indexed source turns; see evidence.'} for o in self.objectives],
             'issue_responses':[{'code':r.code,'entity':r.entity,'field':r.field,'clarification':span(r.source)} for r in self.issue_responses],
-            'office_question':span(self.office_question) if self.office_question is not None else None})
+            'office_question':span(self.office_question) if self.office_question is not None else None,
+            'followup':self.followup})
 
 WIRE_PROMPT='''
 Use the compact wire schema. Source s is the original zero-based turn index. Full
@@ -107,7 +111,7 @@ Objective a=patient question indices, e=office evidence indices, t=trigger indic
 Use all necessary indices but do not repeat identical evidence. issue_responses
 s is the patient's later clarification index; code must match a real finding.
 office_question is a single latest turn index or null. Valid objective status values:
-open, pending, answered, limitation, inactive. Reasons are reconstructed locally from
+open, pending, pending_external, answered, limitation, inactive. Reasons are reconstructed locally from
 evidence; no prose rationale is needed. Use concise uncertainties without duplicating
 the conversation. The compact format changes serialization, NOT the semantic rules.
 '''

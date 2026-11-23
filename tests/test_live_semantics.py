@@ -31,6 +31,19 @@ def test_hook_never_waits_for_extractor_and_close_cache_is_local():
     asyncio.run(run())
 
 
+def test_previous_decision_only_reaches_immediately_following_uninterrupted_exchange():
+    m = SemanticMonitor(None, None)
+    office = dict(speaker='office', text='The notice names the dispensing branch.')
+    reply = dict(speaker='patient', text='What if it names my old branch?')
+    answer = dict(speaker='office', text='Call the old branch about available options.')
+    hint = {'office_quote':'dispensing branch', 'decision':'Which branch can I reach?'}
+    m.previous_followup = ([office], hint)
+    assert m.preceding_decision([office, reply, answer]) == hint
+    assert m.preceding_decision([office, dict(reply, interrupted=True), answer]) is None
+    assert m.preceding_decision([dict(office, text='Changed'), reply, answer]) is None
+    assert m.preceding_decision([office, reply, answer, reply, answer]) is None
+
+
 def test_uncancellable_old_result_cannot_replace_new_snapshot():
     async def run():
         entered=asyncio.Event();release=asyncio.Event();events=[]

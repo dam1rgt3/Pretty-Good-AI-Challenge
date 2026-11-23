@@ -9,6 +9,25 @@ def turns(*rows):
     return [dict(speaker=s,text=t) for s,t in rows]
 
 
+def test_followup_survives_a_split_courtesy_but_not_new_evidence():
+    from patient_line_lab.followup import Followup
+
+    dialogue = turns(('patient', 'I need the visit count.'),
+                     ('office', 'They will get back to you as soon as they can.'))
+    hint = Followup(office_quote='as soon as they can', patient_anchor='I need the visit count.',
+                    decision='How can I follow up if I hear nothing?', objective_id='')
+    courtesy = {'speaker': 'office', 'text': 'There anything else I can help you with?'}
+    assert hint.grounded(dialogue, []) == hint.model_dump()
+    assert hint.grounded([*dialogue, courtesy], []) == hint.model_dump()
+    for boundary in (
+        {'speaker': 'patient', 'text': 'Okay.'},
+        {'speaker': 'office', 'text': 'Actually, call the number on your card.'},
+        dict(courtesy, interrupted=True),
+    ):
+        assert hint.grounded([*dialogue, boundary, courtesy], []) is None
+    assert hint.grounded([*dialogue, {'speaker': 'patient', 'text': 'Hello?'}], []) is None
+
+
 def plan(**kw):
     return AdaptivePlan(goal='Get a visit and insurance verification route',
         objectives=[dict(id='visit',purpose='Check visit',success='Existing visit read back'),
@@ -31,6 +50,20 @@ def test_partial_goal_followup_and_repeat_reads_do_not_consume_budget():
     assert a['intent']=='ask_followup' and a['objective']=='insurance'
     assert all(decide(plan(),p,t,[],{})==a for _ in range(20))
     assert a['authorizes_action'] is False
+
+
+def test_grounded_office_answer_can_select_second_open_objective():
+    from patient_line_lab.followup import Followup
+    t = turns(('patient', 'My card has not arrived.'), ('office', 'We can check the new plan.'))
+    p = parsed(t, {'visit':'open', 'insurance':'open'})
+    p.followup = Followup(office_quote='check the new plan', patient_anchor='My card has not arrived',
+                          decision='Which details can I use while waiting for the card?', objective_id='insurance')
+    a = decide(plan(), p, t, [], {})
+    assert a['objective'] == 'insurance' and a['focus']['office_quote'] == 'check the new plan'
+    assert not a['authorizes_action']
+    for changed in (turns(('patient','My card has not arrived.'), ('office','We already verified it.')),
+                    [dict(t[0], interrupted=True), t[1]]):
+        assert decide(plan(), p, changed, [], {})['objective'] == 'visit'
 
 
 def test_accepts_answer_and_honest_limit_and_bounds_pending():
@@ -60,6 +93,23 @@ def test_permission_and_fact_provenance_survive_topic_change():
     p.objectives[1].status='limitation';p.objectives[1].evidence=[EvidenceSpan(turn=4,quote=t[4]['text'])]
     p=AdaptiveInterpretation.model_validate(p.model_dump())
     assert decide(plan(),p,t,[],{})['intent']=='finish_unresolved'
+
+
+def test_pending_review_leaves_independent_preparation_open():
+    pl = plan()
+    t = turns(('patient', 'Can the office check my visit?'),
+              ('office', 'Staff are reviewing it and will call you.'))
+    p = parsed(t, {'visit': 'pending_external', 'insurance': 'open'}, evidence={'visit': [1]})
+    decision = decide(pl, p, t, [], {})
+    assert (decision['intent'], decision['objective']) == ('introduce_objective', 'insurance')
+    # No usable question remains if this decision requires the later result.
+    pl.objectives[1].after = ['visit']
+    assert decide(pl, p, t, [], {})['intent'] == 'finish_with_limitation'
+    # Preserve a genuine on-the-line hold even with another independent need.
+    pl.objectives[1].after = []
+    t = turns(('office', 'One moment while I check your visit.'))
+    p = parsed(t, {'visit': 'pending', 'insurance': 'open'}, evidence={'visit': [0]})
+    assert decide(pl, p, t, [], {})['intent'] == 'acknowledge_pending'
 
 
 def test_issue_response_schema_rejects_invented_generic_authorization_code():

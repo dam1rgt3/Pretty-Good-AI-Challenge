@@ -1,7 +1,24 @@
 import asyncio
 from types import SimpleNamespace
+from unittest.mock import AsyncMock, MagicMock
 
 from patient_line_lab import speech_readiness as readiness
+
+
+def test_scribe_uses_direct_transcription_even_with_livekit_credentials(monkeypatch):
+    from livekit.plugins import elevenlabs
+    from patient_line_lab import speech
+
+    direct = MagicMock()
+    gateway = MagicMock()
+    monkeypatch.setattr(elevenlabs, "STT", direct)
+    monkeypatch.setattr(speech.inference, "STT", gateway)
+    cfg = SimpleNamespace(stt="elevenlabs/scribe_v2", eleven_key="local-test-key")
+    session = object()
+    assert speech.build_stt(cfg, http_session=session) is direct.return_value
+    direct.assert_called_once_with(model="scribe_v2", language_code="en", tag_audio_events=False,
+                                   api_key="local-test-key", http_session=session)
+    gateway.assert_not_called()
 
 
 def test_credit_failure_stops_before_tts_and_redacts_error(monkeypatch):
@@ -53,3 +70,20 @@ def test_packaged_fixture_is_mono_pcm():
         assert audio.getnchannels() == 1
         assert audio.getsampwidth() == 2
         assert audio.getnframes() > audio.getframerate()
+
+
+def test_tts_preflight_streams_text_and_requires_audible_frames(monkeypatch):
+    engine = MagicMock()
+    engine.aclose = AsyncMock()
+    stream = engine.stream.return_value.__aenter__.return_value
+    stream.__aiter__.return_value = [
+        SimpleNamespace(frame=SimpleNamespace(samples_per_channel=2, data=[0, 400]))
+    ]
+    monkeypatch.setattr(readiness, "build_tts", lambda cfg, http_session: engine)
+    cfg = SimpleNamespace(tts="elevenlabs/eleven_v4_turbo")
+    result = asyncio.run(readiness.check_tts(cfg, None))
+    stream.push_text.assert_called_once_with("Speech readiness check.")
+    stream.end_input.assert_called_once()
+    engine.synthesize.assert_not_called()
+    engine.aclose.assert_awaited_once()
+    assert result["ok"] and result["samples"] == 2

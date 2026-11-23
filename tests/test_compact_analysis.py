@@ -28,6 +28,17 @@ def test_out_of_bounds_never_becomes_python_negative_index(source):
 def test_interrupted_evidence_rejected():
  with pytest.raises(ValueError):CompactInterpretation.model_validate(wire()).expand([{'speaker':'patient','text':'No.','interrupted':True},{'speaker':'office','text':'Sent.'}],[])
 
+
+def test_open_intake_question_can_omit_an_answer_value():
+    turns = [{'speaker':'patient','text':'No.'}, {'speaker':'office','text':'Which date?'}]
+    w = wire()
+    w['events'][1].update(q='Which date?', k='question', f='date', v='')
+    event = CompactInterpretation.model_validate(w).expand(turns, []).extraction.events[1]
+    assert event.kind == 'question' and event.value == 'Which date?'
+    w['events'][1]['k'] = 'completed'
+    with pytest.raises(ValueError):
+        CompactInterpretation.model_validate(w).expand(turns, [])
+
 def test_wrong_speaker_still_rejected_after_expansion():
  turns=[{'speaker':'office','text':'No.'},{'speaker':'office','text':'Sent.'}]
  parsed=CompactInterpretation.model_validate(wire()).expand(turns,[])

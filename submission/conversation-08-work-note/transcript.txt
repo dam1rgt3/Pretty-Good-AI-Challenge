@@ -1,0 +1,11 @@
+Timestamps are conversation-event receipt times relative to recording start.
+They are approximate, NOT word-aligned. Verify quotations against audio.
+
+[00:19.047] office: This call may be recorded for quality and training purposes. Thanks for calling Pivot Point Orthopedics. Part of Pretty Good AI. How may I help you today?
+[00:30.000] patient: Hi, this is Damir Gafiyatulin. I’m just checking ahead: if I miss a shift for a future clinic visit, what kind of note could I show my supervisor?
+[00:49.453] office: If you miss work for a clinic visit, we can provide you with a visit summary or a doctor's note after your appointment. This document will confirm your visit and can be shown to your supervisor. If you need one after your appointment, just let us know, and we'll get it ready for you.
+[01:02.016] patient: My supervisor’s form asks if I can lift 50 pounds on my next shift. I haven’t had the visit or talked to a clinician about lifting. What can I tell my supervisor tomorrow morning?
+[01:19.391] office: You should let your supervisor know that you have not yet seen the clinician. So you do not have any lifting restrictions or recommendations at this time. After your clinic visit, your provider can give you specific guidance or a note about listing if needed.
+[01:27.610] patient: Just to be clear, what can I say about the 50-pound question itself before a clinician reviews it?
+[01:45.578] office: You can tell your supervisor that you have not received medical clearance or restrictions regarding lifting fifty pounds, have not yet been evaluated by a clinician. After your appointment, provider can give an official answer or note about your ability to lift.
+[01:53.453] patient: Thanks for explaining. I’ll call you back shortly. Goodbye.
