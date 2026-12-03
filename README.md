@@ -1,5 +1,7 @@
 # Patient Line Lab
 
+We built Patient Line Lab for the Pretty Good AI Challenge and ran the quality assurance (QA) session at no charge.
+
 A Python caller tests a clinic's AI receptionist over the phone. Each scenario gives it a patient goal, relevant facts and permission boundaries. The caller listens to the office and decides what to ask next.
 
 ## Second submission
